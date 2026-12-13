@@ -1,8 +1,10 @@
+import { events } from "./events/routes";
 import express, { type ErrorRequestHandler } from "express";
 import { authRouter } from "./auth/routes";
 export function createApp(secret: string) {
   const app = express();
   app.use(express.json());
+  app.use("/api/events", events);
   app.use("/api/auth", authRouter(secret));
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });
