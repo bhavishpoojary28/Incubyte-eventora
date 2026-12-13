@@ -308,3 +308,4 @@ response each customer received.
 The [ChatGPT conversation](prompts/ChatGPT-Incubyte-Job-Inquiry.pdf) contains all 50 pages of the supplied PDF. Personal details, private connection information and local paths have been redacted.
 
 The [Codex transcript](prompts/Codex-Eventora-Transcript.txt) includes 120 saved messages followed by a separately labelled continuation copied from the visible conversation through the transcript request. The local session file ends before that continuation, so full coverage remains unverified. The [original pasted master prompt](prompts/Codex-Master-Prompt.txt) is included separately.
+"# Incubyte-eventora" 
