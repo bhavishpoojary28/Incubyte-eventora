@@ -118,3 +118,18 @@ test("reject nonpositive, fractional, missing, unsafe and nonnumeric quantities"
     await unchanged(id);
   }
 });
+
+test("snapshot unit price and total in paise across later price changes", async () => {
+  const id = await seed({ ticketPrice: 49950 });
+  const { body } = await book(id).expect(201);
+  assert.equal(body.unitPrice, 49950, "missing unit price");
+  assert.equal(body.totalPrice, 99900);
+  await api
+    .put(url + "/" + id)
+    .set("Authorization", admin)
+    .send({ ...details, ticketPrice: 60000 })
+    .expect(200);
+  const saved = await bookings().findOne({ eventId: id });
+  assert.equal(saved?.unitPrice, 49950);
+  assert.equal(saved?.totalPrice, 99900);
+});
