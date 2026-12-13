@@ -332,3 +332,25 @@ test("concurrent and repeated cancellations restore inventory exactly once", asy
   assert.equal(stored?.status, "cancelled");
   assert.equal(stored?.cancelledAt.toISOString(), winners[0]!.body.cancelledAt);
 });
+
+test("roll back the status change when MongoDB rejects seat restoration", async () => {
+  const id = await seed();
+  const { body: order } = await book(id).expect(201);
+  const db = mongoose.connection.db!;
+  await db.command({
+    collMod: "events",
+    validator: { availableSeats: { $lte: 3 } },
+    validationAction: "error",
+  });
+  try {
+    await cancel(order._id).expect(500, { error: "Internal error" });
+    const stored = await bookings().findOne({ eventId: id });
+    assert.equal(stored?.status, "confirmed", "partial cancellation committed");
+    assert.equal(stored?.cancelledAt, null);
+    assert.equal((await events().findOne({ _id: id }))?.availableSeats, 3);
+  } finally {
+    await db.command({ collMod: "events", validator: {} });
+  }
+  await cancel(order._id).expect(200);
+  assert.equal((await events().findOne({ _id: id }))?.availableSeats, 5);
+});
