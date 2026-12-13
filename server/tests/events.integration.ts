@@ -86,3 +86,13 @@ test("reject invalid event fields before writing", async () => {
   assert.equal(await events().countDocuments(), 0);
   await create({ ...event, ticketPrice: 0, availableSeats: 0 }).expect(201);
 });
+
+test("reject normalized duplicates using a unique index", async () => {
+  await create().expect(201);
+  await create({ ...event, eventCode: "EV-01" }).expect(409, {
+    error: "Event code already registered",
+  });
+  assert(
+    (await events().indexes()).some((i) => i.unique && i.key.eventCode === 1),
+  );
+});
