@@ -4,7 +4,7 @@ import { Modal, useAction } from "./Modal";
 import { paise } from "./Filters";
 type Edit =
   | { kind: "create"; item?: undefined }
-  | { kind: "edit" | "seats"; item: Listing };
+  | { kind: "edit" | "seats" | "delete"; item: Listing };
 function localTime(s: string) {
   const date = new Date(s);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
@@ -26,6 +26,12 @@ export function AdminActions({
       <button onClick={() => setEdit({ kind: "edit", item })}>Edit</button>
       <button onClick={() => setEdit({ kind: "seats", item })}>
         Add seats
+      </button>
+      <button
+        className="danger"
+        onClick={() => setEdit({ kind: "delete", item })}
+      >
+        Delete
       </button>
       {edit && (
         <Editor
@@ -94,6 +100,11 @@ function Editor({
     const data = new FormData(e.currentTarget);
     const value = (k: string) => String(data.get(k)).trim();
     void run(async () => {
+      if (edit.kind === "delete") {
+        await api("events/" + edit.item._id, "DELETE");
+        done("Event deleted.");
+        return;
+      }
       if (edit.kind === "seats") {
         await api("events/" + edit.item._id + "/add-seats", "POST", {
           seats: Number(value("extra")),
@@ -135,13 +146,24 @@ function Editor({
   return (
     <Modal
       title={
-        edit.kind === "seats" ? "Add seats" : item ? "Edit event" : "New event"
+        edit.kind === "delete"
+          ? "Delete event?"
+          : edit.kind === "seats"
+            ? "Add seats"
+            : item
+              ? "Edit event"
+              : "New event"
       }
       close={close}
       busy={busy}
     >
       <form onSubmit={submit}>
-        {edit.kind === "seats" ? (
+        {edit.kind === "delete" ? (
+          <p>
+            Remove {edit.item.name} from discovery? Booking history will remain
+            available.
+          </p>
+        ) : edit.kind === "seats" ? (
           <label>
             Additional seats
             <input type="number" name="extra" min="1" required />
@@ -214,11 +236,13 @@ function Editor({
         <button disabled={busy}>
           {busy
             ? "Saving..."
-            : edit.kind === "seats"
-              ? "Confirm addition"
-              : item
-                ? "Save changes"
-                : "Create event"}
+            : edit.kind === "delete"
+              ? "Confirm deletion"
+              : edit.kind === "seats"
+                ? "Confirm addition"
+                : item
+                  ? "Save changes"
+                  : "Create event"}
         </button>
       </form>
     </Modal>
