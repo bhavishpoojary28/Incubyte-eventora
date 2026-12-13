@@ -1,3 +1,4 @@
+import { reserve } from "../bookings/service";
 import { Router } from "express";
 import { Types } from "mongoose";
 import { requireAdmin } from "../auth/middleware";
@@ -71,4 +72,16 @@ events.get("/search", async (req, res) => {
     return;
   }
   res.json(await upcoming(result.data));
+});
+events.post("/:id/book", async (req, res) => {
+  const booking = await reserve(
+    req.params.id,
+    res.locals.user.id,
+    req.body.tickets,
+  );
+  if (!booking) {
+    res.status(404).json(missing);
+    return;
+  }
+  res.status(201).json(booking);
 });

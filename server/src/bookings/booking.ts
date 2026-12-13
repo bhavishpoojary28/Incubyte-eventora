@@ -1,0 +1,18 @@
+import { model, Schema } from "mongoose";
+const schema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, required: true, ref: "User" },
+    eventId: { type: Schema.Types.ObjectId, required: true, ref: "Event" },
+    tickets: { type: Number, required: true },
+    bookedAt: { type: Date, required: true },
+    status: {
+      type: String,
+      enum: ["confirmed", "cancelled"],
+      default: "confirmed",
+      required: true,
+    },
+  },
+  { versionKey: false },
+);
+schema.index({ eventId: 1, status: 1 });
+export const Booking = model("Booking", schema);
