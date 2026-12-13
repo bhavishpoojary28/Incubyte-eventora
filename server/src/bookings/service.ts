@@ -62,7 +62,12 @@ export async function cancelFor(id: string, userId: string) {
         ? ("already-cancelled" as const)
         : null;
     const restored = await Event.updateOne(
-      { _id: booking.eventId, deletedAt: null, startsAt: { $gt: cancelledAt } },
+      {
+        _id: booking.eventId,
+        deletedAt: null,
+        startsAt: { $gt: cancelledAt },
+        availableSeats: { $lte: Number.MAX_SAFE_INTEGER - booking.tickets },
+      },
       { $inc: { availableSeats: booking.tickets } },
       { session },
     );
