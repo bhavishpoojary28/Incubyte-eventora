@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { reserve } from "../bookings/service";
 import { Router } from "express";
 import { Types } from "mongoose";
@@ -73,11 +74,17 @@ events.get("/search", async (req, res) => {
   }
   res.json(await upcoming(result.data));
 });
+const bookingBody = z.strictObject({ tickets: z.int().positive() });
 events.post("/:id/book", async (req, res) => {
+  const input = bookingBody.safeParse(req.body);
+  if (!input.success) {
+    res.status(400).json({ error: "Tickets must be a positive integer" });
+    return;
+  }
   const booking = await reserve(
     req.params.id,
     res.locals.user.id,
-    req.body.tickets,
+    input.data.tickets,
   );
   if (!booking) {
     res.status(404).json(missing);
