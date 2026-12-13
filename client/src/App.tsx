@@ -1,7 +1,17 @@
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthForm } from "./AuthForm";
 export function App() {
   return (
-    <main className="min-h-screen bg-slate-50 p-8 text-slate-950">
-      <h1 className="text-3xl font-bold tracking-tight">Eventora</h1>
-    </main>
+    <BrowserRouter>
+      <main>
+        <div className="panel">
+          <div className="brand">Eventora</div>
+          <Routes>
+            <Route path="/login" element={<AuthForm />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
+          </Routes>
+        </div>
+      </main>
+    </BrowserRouter>
   );
 }
