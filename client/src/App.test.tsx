@@ -331,3 +331,27 @@ test("view personal bookings and confirm eligible cancellation", async () => {
   ).toBe(true);
   expect(screen.queryByRole("button", { name: "Cancel booking" })).toBeNull();
 });
+
+test("create events as an administrator with integer prices and local times", async () => {
+  const mock = await signInAs("admin");
+  fireEvent.click(screen.getByRole("link", { name: "Manage events" }));
+  await screen.findByRole("button", { name: "New event" });
+  click("New event");
+  enter("Event name", "Exhibition");
+  enter("Event code", "ART");
+  enter("Venue", "Gallery");
+  enter("Category", "Arts");
+  enter("Local start", "2099-01-01T16:00");
+  enter("Price (INR)", "99.99");
+  enter("Initial seats", "21");
+  click("Create event");
+  await screen.findByText("Event created.");
+  expect(
+    JSON.parse(
+      mock.mock.calls.find(
+        ([, opts]) =>
+          opts.method === "POST" && opts.body.includes("Exhibition"),
+      )![1].body,
+    ).ticketPrice,
+  ).toBe(9999);
+});
