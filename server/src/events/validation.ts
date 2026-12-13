@@ -15,4 +15,8 @@ export const details = z.strictObject({
 export const creation = details.extend({ availableSeats: quantity });
 export const addition = z.strictObject({ seats: z.int().positive() });
 const term = text.refine((value) => !value.includes("\0")).optional();
-export const searchQuery = z.strictObject({ venue: term, name: term });
+export const searchQuery = z.strictObject({
+  venue: term,
+  category: term,
+  name: term,
+});
