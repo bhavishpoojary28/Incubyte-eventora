@@ -3,7 +3,8 @@ import { type Listing, type RequestApi } from "./events";
 import { Modal, useAction } from "./Modal";
 import { paise } from "./Filters";
 type Edit =
-  { kind: "create"; item?: undefined } | { kind: "edit"; item: Listing };
+  | { kind: "create"; item?: undefined }
+  | { kind: "edit" | "seats"; item: Listing };
 function localTime(s: string) {
   const date = new Date(s);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
@@ -23,6 +24,9 @@ export function AdminActions({
   return (
     <div className="actions">
       <button onClick={() => setEdit({ kind: "edit", item })}>Edit</button>
+      <button onClick={() => setEdit({ kind: "seats", item })}>
+        Add seats
+      </button>
       {edit && (
         <Editor
           edit={edit}
@@ -90,6 +94,13 @@ function Editor({
     const data = new FormData(e.currentTarget);
     const value = (k: string) => String(data.get(k)).trim();
     void run(async () => {
+      if (edit.kind === "seats") {
+        await api("events/" + edit.item._id + "/add-seats", "POST", {
+          seats: Number(value("extra")),
+        });
+        done("Seats added.");
+        return;
+      }
       const ticketPrice = paise(value("price"));
       if (!Number.isSafeInteger(ticketPrice))
         throw new Error("Enter a price with up to two decimals.");
@@ -122,71 +133,92 @@ function Editor({
     });
   }
   return (
-    <Modal title={item ? "Edit event" : "New event"} close={close} busy={busy}>
+    <Modal
+      title={
+        edit.kind === "seats" ? "Add seats" : item ? "Edit event" : "New event"
+      }
+      close={close}
+      busy={busy}
+    >
       <form onSubmit={submit}>
-        <label>
-          Event name
-          <input
-            name="name"
-            defaultValue={item?.name}
-            required
-            maxLength={200}
-          />
-        </label>
-        <label>
-          Event code
-          <input
-            name="code"
-            defaultValue={item?.eventCode}
-            required
-            maxLength={200}
-          />
-        </label>
-        <label>
-          Venue
-          <input
-            name="venue"
-            defaultValue={item?.venue}
-            required
-            maxLength={200}
-          />
-        </label>
-        <label>
-          Category
-          <input
-            name="category"
-            defaultValue={item?.category}
-            required
-            maxLength={200}
-          />
-        </label>
-        <label>
-          Local start
-          <input
-            type="datetime-local"
-            name="start"
-            defaultValue={item ? localTime(item.startsAt) : ""}
-            required
-          />
-        </label>
-        <label>
-          Price (INR)
-          <input
-            name="price"
-            defaultValue={item ? (item.ticketPrice / 100).toFixed(2) : ""}
-            inputMode="decimal"
-            required
-          />
-        </label>
-        {!item && (
+        {edit.kind === "seats" ? (
           <label>
-            Initial seats
-            <input type="number" min="0" name="seats" required />
+            Additional seats
+            <input type="number" name="extra" min="1" required />
           </label>
+        ) : (
+          <>
+            <label>
+              Event name
+              <input
+                name="name"
+                defaultValue={item?.name}
+                required
+                maxLength={200}
+              />
+            </label>
+            <label>
+              Event code
+              <input
+                name="code"
+                defaultValue={item?.eventCode}
+                required
+                maxLength={200}
+              />
+            </label>
+            <label>
+              Venue
+              <input
+                name="venue"
+                defaultValue={item?.venue}
+                required
+                maxLength={200}
+              />
+            </label>
+            <label>
+              Category
+              <input
+                name="category"
+                defaultValue={item?.category}
+                required
+                maxLength={200}
+              />
+            </label>
+            <label>
+              Local start
+              <input
+                type="datetime-local"
+                name="start"
+                defaultValue={item ? localTime(item.startsAt) : ""}
+                required
+              />
+            </label>
+            <label>
+              Price (INR)
+              <input
+                name="price"
+                defaultValue={item ? (item.ticketPrice / 100).toFixed(2) : ""}
+                inputMode="decimal"
+                required
+              />
+            </label>
+            {!item && (
+              <label>
+                Initial seats
+                <input type="number" min="0" name="seats" required />
+              </label>
+            )}
+          </>
         )}
         {problem && <p role="alert">{problem}</p>}
         <button disabled={busy}>
-          {busy ? "Saving..." : item ? "Save changes" : "Create event"}
+          {busy
+            ? "Saving..."
+            : edit.kind === "seats"
+              ? "Confirm addition"
+              : item
+                ? "Save changes"
+                : "Create event"}
         </button>
       </form>
     </Modal>
