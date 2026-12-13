@@ -316,3 +316,19 @@ test("only the owner can cancel and restore the stored quantity while retaining 
   assert.equal(rows[0].totalPrice, order.totalPrice);
   assert(Date.parse(rows[0].cancelledAt) >= Date.parse(order.bookedAt));
 });
+
+test("concurrent and repeated cancellations restore inventory exactly once", async () => {
+  const id = await seed();
+  const { body: order } = await book(id).expect(201);
+  const replies = await Promise.all(
+    Array.from({ length: 10 }, () => cancel(order._id)),
+  );
+  const winners = replies.filter((r) => r.status === 200);
+  assert.equal(winners.length, 1, "multiple cancellation winners");
+  assert.equal(replies.filter((r) => r.status === 409).length, 9);
+  await cancel(order._id).expect(409, { error: "Booking already cancelled" });
+  assert.equal((await events().findOne({ _id: id }))?.availableSeats, 5);
+  const stored = await bookings().findOne({ eventId: id });
+  assert.equal(stored?.status, "cancelled");
+  assert.equal(stored?.cancelledAt.toISOString(), winners[0]!.body.cancelledAt);
+});
