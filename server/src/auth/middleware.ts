@@ -31,3 +31,14 @@ export function authenticate(secret: string): RequestHandler {
     next();
   };
 }
+export const requireAdmin: RequestHandler = (_req, res, next) => {
+  if (!res.locals.user) {
+    res.sendStatus(401);
+    return;
+  }
+  if (res.locals.user.role !== "admin") {
+    res.sendStatus(403);
+    return;
+  }
+  next();
+};

@@ -1,4 +1,4 @@
-import { authenticate } from "../src/auth/middleware";
+import { authenticate, requireAdmin } from "../src/auth/middleware";
 import express from "express";
 
 import { test, before, after, beforeEach } from "node:test";
@@ -15,7 +15,7 @@ const app = createApp(secret);
 const probe = express();
 probe.use(authenticate(secret));
 probe.get("/private", (_req, res) => res.json({ id: res.locals.user.id }));
-probe.get("/admin", (_req, res) => res.sendStatus(204));
+probe.get("/admin", requireAdmin, (_req, res) => res.sendStatus(204));
 const user = {
   name: "Sam",
   email: "Sam@example.org",
