@@ -163,3 +163,22 @@ test("refuse started events including the exact start boundary", async () => {
     await unchanged(id);
   }
 });
+
+test("restore inventory when MongoDB rejects the booking insert", async () => {
+  const id = await seed();
+  const db = mongoose.connection.db!;
+  await db.createCollection("bookings");
+  await db.command({
+    collMod: "bookings",
+    validator: { tickets: { $lt: 0 } },
+    validationAction: "error",
+  });
+  try {
+    await book(id).expect(500, { error: "Internal error" });
+    await unchanged(id);
+  } finally {
+    await db.command({ collMod: "bookings", validator: {} });
+  }
+  await book(id).expect(201);
+  assert.equal((await events().findOne({ _id: id }))?.availableSeats, 3);
+});
