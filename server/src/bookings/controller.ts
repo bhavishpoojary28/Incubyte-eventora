@@ -1,0 +1,25 @@
+import type { RequestHandler } from "express";
+import { z } from "zod";
+import { reserve } from "./service";
+const bookingBody = z.strictObject({ tickets: z.int().positive() });
+export const bookTickets: RequestHandler<{ id: string }> = async (req, res) => {
+  const input = bookingBody.safeParse(req.body);
+  if (!input.success) {
+    res.status(400).json({ error: "Tickets must be a positive integer" });
+    return;
+  }
+  const booking = await reserve(
+    req.params.id,
+    res.locals.user.id,
+    input.data.tickets,
+  );
+  if (typeof booking === "string") {
+    res.status(409).json({ error: booking });
+    return;
+  }
+  if (!booking) {
+    res.status(404).json({ error: "Event not found" });
+    return;
+  }
+  res.status(201).json(booking);
+};

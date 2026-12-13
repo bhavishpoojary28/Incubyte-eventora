@@ -15,7 +15,7 @@ export function changeEvent(id: string, change: Change) {
       change.kind === "archive" ||
       change.fields.startsAt.getTime() !== current.startsAt.getTime()
     ) {
-      // Future booking transactions must update this same event document.
+      // Booking transactions also update this same event document.
       const confirmed = await mongoose.connection
         .collection("bookings")
         .findOne(
