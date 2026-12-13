@@ -59,3 +59,37 @@ test("block invalid credentials before network access", async () => {
   expect(screen.getAllByRole("alert")).toHaveLength(2);
   expect(fetcher).not.toHaveBeenCalled();
 });
+
+test("show progress and recover from rejected credentials", async () => {
+  let resolve!: (r: Response) => void;
+  const fetcher = vi.fn(
+    () =>
+      new Promise<Response>((r) => {
+        resolve = r;
+      }),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  open();
+  fill();
+  click("Sign in");
+  expect(
+    screen
+      .getByRole("button", { name: "Signing in?" })
+      .hasAttribute("disabled"),
+  ).toBe(true);
+  resolve(reply({}, 401));
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "Incorrect email or password",
+  );
+  expect(location.pathname).toBe("/login");
+  expect(fetcher).toHaveBeenCalledWith(
+    "/api/auth/login",
+    expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({
+        email: "sam@example.org",
+        password: "test-only-input",
+      }),
+    }),
+  );
+});
