@@ -96,3 +96,30 @@ test("reject normalized duplicates using a unique index", async () => {
     (await events().indexes()).some((i) => i.unique && i.key.eventCode === 1),
   );
 });
+
+test("list only upcoming live events including sold out events", async () => {
+  await create().expect(201);
+  await create({
+    ...event,
+    eventCode: "early",
+    startsAt: "2098-01-01T00:00:00Z",
+    availableSeats: 0,
+  }).expect(201);
+  await events().insertMany([
+    { startsAt: new Date(0), eventCode: "PAST" },
+    {
+      eventCode: "ARCHIVED",
+      startsAt: new Date(event.startsAt),
+      deletedAt: new Date(),
+    },
+  ]);
+  await api.get(url).expect(401);
+  const { body } = await api
+    .get(url)
+    .set("Authorization", customer)
+    .expect(200);
+  assert.deepEqual(
+    body.map((item: typeof event) => item.eventCode),
+    ["EARLY", "EV-01"],
+  );
+});
