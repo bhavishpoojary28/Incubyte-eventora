@@ -2,7 +2,7 @@ import { authenticate } from "./api";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Field, Button } from "./ui";
-export function AuthForm() {
+export function AuthForm({ onLogin }: { onLogin: (token: string) => void }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
@@ -22,7 +22,8 @@ export function AuthForm() {
     if (Object.keys(problems).length) return;
     setBusy(true);
     try {
-      await authenticate("login", { email, password });
+      const data = await authenticate("login", { email, password });
+      onLogin(data.token);
     } catch (error) {
       setFailure(
         error instanceof Error && error.constructor === Error
