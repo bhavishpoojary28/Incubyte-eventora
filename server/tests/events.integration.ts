@@ -246,3 +246,50 @@ test("protect confirmed bookings from deletion and rescheduling", async () => {
     "2099-04-02T12:30:00.000Z",
   );
 });
+const search = (query: object = {}) =>
+  api
+    .get(url + "/search")
+    .set("Authorization", customer)
+    .query(query);
+const early = "2098-01-01T00:00:00.000Z";
+const late = "2099-01-01T00:00:00.000Z";
+async function seedSearch() {
+  const rows = [
+    ["B", "Jazz [Live]", "Town Hall", "Music", late, 500],
+    ["A", "Jazz Workshop", "Studio", "Music Lab", early, 0],
+    ["C", "Drama", "Town Square", "Theatre", late, 1000],
+    ["D", "Jazz [Live]", "Town Hall", "Music", early, 500],
+    ["OLD", "Jazz [Live]", "Town Hall", "Music", "2000-01-01T00:00:00Z", 500],
+    ["HIDDEN", "Jazz [Live]", "Town Hall", "Music", early, 500],
+  ] as const;
+  await events().insertMany(
+    rows
+      .map(([eventCode, name, venue, category, date, ticketPrice], index) => ({
+        _id: new Types.ObjectId(String(index + 1).padStart(24, "0")),
+        eventCode,
+        name,
+        venue,
+        category,
+        startsAt: new Date(date),
+        ticketPrice,
+        availableSeats: 0,
+        deletedAt: eventCode === "HIDDEN" ? new Date() : null,
+      }))
+      .reverse(),
+  );
+}
+async function matches(query: object, codes: string[]) {
+  const { body } = await search(query).expect(200);
+  assert.deepEqual(
+    body.map((row: typeof event) => row.eventCode),
+    codes,
+    "unexpected search results",
+  );
+}
+
+test("search requires authentication and orders active upcoming events by time and ID", async () => {
+  await seedSearch();
+  await api.get(url + "/search").expect(401);
+  await matches({}, ["A", "D", "B", "C"]);
+  await search().set("Authorization", admin).expect(200);
+});
