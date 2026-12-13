@@ -20,3 +20,29 @@ events.get("/", async (_req, res) => {
     }),
   );
 });
+import { details } from "./validation";
+import { Types } from "mongoose";
+events.param("id", (_req, res, next, id: string) => {
+  if (!Types.ObjectId.isValid(id)) {
+    res.status(400).json({ error: "Invalid event ID" });
+    return;
+  }
+  next();
+});
+events.put("/:id", requireAdmin, async (req, res) => {
+  const data = details.safeParse(req.body);
+  if (!data.success) {
+    res.status(400).json({ error: "Invalid event" });
+    return;
+  }
+  const saved = await Event.findOneAndUpdate(
+    { _id: req.params.id, deletedAt: null },
+    { $set: data.data },
+    { returnDocument: "after" },
+  );
+  if (!saved) {
+    res.status(404).json({ error: "Event not found" });
+    return;
+  }
+  res.json(saved);
+});
