@@ -186,3 +186,31 @@ test("add positive seats atomically without overflow", async () => {
     10,
   );
 });
+
+test("archive events while retaining cancelled bookings and reserved codes", async () => {
+  const {
+    body: { _id },
+  } = await create().expect(201);
+  const target = url + "/" + _id;
+  const remove = () => api.delete(target).set("Authorization", admin);
+  await remove().unset("Authorization").expect(401);
+  await remove().set("Authorization", customer).expect(403);
+  const eventId = new Types.ObjectId(_id);
+  await bookings().insertOne({
+    eventId,
+    status: "cancelled",
+    totalPrice: 50000,
+  });
+  await remove().expect(204);
+  await remove().expect(404);
+  await api.get(url).set("Authorization", customer).expect(200, []);
+  await api.put(target).set("Authorization", admin).send(details).expect(404);
+  await api
+    .post(target + "/add-seats")
+    .set("Authorization", admin)
+    .send({ seats: 1 })
+    .expect(404);
+  assert((await events().findOne({ _id: eventId }))?.deletedAt);
+  assert.equal((await bookings().findOne({ eventId }))?.totalPrice, 50000);
+  await create().expect(409);
+});
