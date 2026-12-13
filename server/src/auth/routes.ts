@@ -21,5 +21,13 @@ export function authRouter(_secret?: string) {
     }
     res.status(201).json(await register(data.data));
   });
+  router.post("/login", async (req, res) => {
+    const data = credentials.strict().safeParse(req.body);
+    if (!data.success) {
+      res.status(400).json({ error: "Invalid login" });
+      return;
+    }
+    res.status(401).json({ error: "Invalid credentials" });
+  });
   return router;
 }
