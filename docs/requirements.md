@@ -1,0 +1,54 @@
+# Eventora requirements and evidence
+
+Source A is the Incubyte Event Ticket Booking System assessment. Page numbers refer to the PDF.
+Source M is the project master prompt. All evidence below is planned. Check an item only after
+adding the implementation path and actual test, commit or deliverable reference.
+
+## API and business rules (A pp. 1-2)
+
+All event and booking routes require authentication. Admin permissions are enforced on the server.
+
+| ID | Route or scope | Acceptance criteria and planned evidence |
+| --- | --- | --- |
+| AUTH1 | POST /api/auth/register | Registration succeeds for valid input and rejects invalid or duplicate users |
+| AUTH2 | POST /api/auth/login | Correct credentials return a token and incorrect credentials fail |
+| AUTH3 | Protected routes | Exercise missing, invalid and expired tokens and customer access to each admin operation |
+| EVT1 | POST /api/events | Admin creates an event with unique ID, code, name, venue, category, start date and time, price and available seats |
+| EVT2 | GET /api/events | Return all upcoming events, including sold-out events. Test the start boundary |
+| EVT3 | GET /api/events/search | Test name, venue, category, date range and price range individually and together |
+| EVT4 | PUT /api/events/:id | Admin updates details. Reject duplicate codes on both create and update with a clear error and unchanged data |
+| EVT5 | DELETE /api/events/:id | Admin removes an event from discovery. Test history preservation and active bookings |
+| INV1 | POST /api/events/:id/add-seats | Admin adds exactly the requested seats using `{"seats":50}`. Reject invalid quantities |
+| BK1 | POST /api/events/:id/book | Accept `{"tickets":2}` and decrement exactly two seats. Reject non-integers, values below one, excess quantities and started events with clear errors and unchanged inventory |
+| BK2 | Booking persistence | Verify owner, event, quantity, original total, timestamp and confirmed or cancelled status after reload and price changes |
+| BK3 | GET /api/bookings/me | Two-user test verifies each sees only their own history |
+| BK4 | POST /api/bookings/:id/cancel | Only the owner before start can cancel once. Verify cancelled status, exact restoration and rejection of repeats |
+
+## Application and engineering checklist
+
+- [ ] DB1 (A p. 1) Run the REST API against persistent storage and verify records survive restart.
+- [ ] UI1 (A p. 2) React SPA using HTML5, CSS3 and Tailwind. Review responsive layouts, visual quality and usability.
+- [ ] UI2 (A p. 2) Exercise registration, login, upcoming dashboard, search and filters.
+- [ ] UI3 (A p. 2) Select quantity and book. Disable sold-out and started events. Show My Bookings and eligible cancellation controls.
+- [ ] UI4 (A p. 2) Exercise admin creation, updates, deletion and seat additions.
+- [ ] ENG1 (A pp. 2-3) Review readable names, cohesive responsibilities, helpful comments, frequent descriptive commits, test-first history and meaningful coverage.
+
+## Additional project commitments (M)
+
+- [ ] M1 Verify strict TypeScript, compatible stable dependencies, committed lockfile, lint, formatting and builds for both packages.
+- [ ] M2 Verify normalised unique emails, bcrypt hashes, safe responses, JWT expiry, Zod validation, blocked role injection and separate admin provisioning.
+- [ ] M3 Verify database code uniqueness, UTC dates, integer minor units, unit price snapshots and combined search boundaries.
+- [ ] M4 Run isolated replica-set tests for last-seat contention, failed booking rollback, cancellation rollback and concurrent cancellation. Never target shared development or production data.
+- [ ] M5 Test logout, protected navigation, confirmations, loading, errors, empty states, accessibility and mobile through desktop layouts.
+- [ ] M6 Run independent backend, component and end-to-end tests. Record commands, actual results and coverage. Verify separate Red, Green and meaningful refactor commits.
+
+## Submission review (A pp. 3-4)
+
+- [ ] SUB1 Confirm original work, a fresh repository and first commit after receipt. Reuse of an earlier kata or copied code risks rejection.
+- [ ] SUB2 Verify each assisted commit credits the actual tools after two empty lines. For Codex use `Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>`.
+- [ ] SUB3 Include every session in root `prompts/` as original exports or public share links. If a tool cannot save or export, include a complete verbatim copy and name the tool. Only redact credentials, personal information and local paths. Edited or summarised history risks rejection.
+- [ ] SUB4 Check README overview, local setup and startup for both packages, final screenshots, and exact heading `My AI Usage` with tools, use and personal reflection. Prepare to discuss AI assistance.
+- [ ] SUB5 Include a test report backed by real executions.
+- [ ] SUB6 After explicit approval, provide a public GitHub link or commit all intended files, create a bundle with `git bundle create <your-full-name>.bundle --all`, verify with `git bundle verify <your-full-name>.bundle` and upload via the assessment channel. Replace the filename placeholder first. The PDF shows an upload placeholder.
+
+Optional extra credit is a live deployment link. Deployment requires separate approval.

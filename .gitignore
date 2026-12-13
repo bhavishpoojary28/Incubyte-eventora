@@ -1,0 +1,19 @@
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# Test output and local logs
+coverage/
+playwright-report/
+test-results/
+npm-debug.log*
+
+# Submission bundles
+*.bundle

@@ -1,0 +1,75 @@
+# Proposed architecture
+
+## Structure and request flow
+
+Use one repository with npm workspaces and strict TypeScript. The planned packages are
+`client/` and `server/`, with browser journeys in `e2e/`. A single Express application
+keeps the transaction boundary local and avoids managing separate services.
+
+- The React client groups pages, components, hooks and API calls by feature. React Router
+  controls navigation. The server independently enforces every permission.
+- The server groups routes, validation, controllers, services and Mongoose models under
+  `server/src/modules/{auth,events,bookings}/`. Shared configuration, middleware and
+  error handling live outside the modules. Add a data access layer only if queries need reuse.
+- `app.ts` builds Express for Supertest. `server.ts` connects to MongoDB and starts listening.
+- A protected request passes through JWT verification, role checks and Zod validation.
+  The controller passes validated data and identity to a service independent of Express.
+  The service applies business rules and calls Mongoose. The controller returns JSON.
+  Central error handling translates failures into consistent, safe responses.
+
+## Persistent data
+
+| Collection | Planned fields and constraints |
+| --- | --- |
+| users | ObjectId, name, trimmed lowercase email with unique index, passwordHash, customer or admin role, timestamps |
+| events | ObjectId, trimmed uppercase eventCode with unique index, name, venue, category, startsAt, ticketPrice, availableSeats, deletedAt, timestamps |
+| bookings | ObjectId, userId, eventId, tickets, unitPrice, totalPrice, bookedAt, confirmed or cancelled status, cancelledAt |
+
+Each booking references one user and one event. Separate booking records support user history
+without growing an array on the event. Optional description and image URL can wait for UI design.
+
+## Decisions for ambiguous cases
+
+These are project proposals where the assessment leaves details open.
+
+- Use INR and integer paise for API prices and price filters. A price of 50000 means INR 500.
+  Allow free events and zero initial seats. Reject negative values and unsafe integer totals.
+- Require timestamps with an explicit offset, store UTC and show the viewer's local time with
+  a zone label. Use server time. At the exact start, exclude the event and reject booking and cancellation.
+- Combine filters with AND. Match literal name and venue fragments without regard to case,
+  use exact normalised categories and inclusive price and timestamp bounds. Reject inverted ranges.
+- Keep event codes unique even after archival. Map duplicate index errors on create and update
+  to a clear conflict response. An application-only lookup can race with another write.
+- Block deletion and start-time changes while confirmed bookings exist. Otherwise archive
+  on deletion so cancelled bookings retain their event reference. The trade-off is retained data.
+- Set seats on creation. Reject direct inventory replacement through PUT. Allow only positive
+  integer additions through the dedicated route so a stale edit cannot overwrite a booking.
+- Public signup creates customers only. Provision admins through a controlled local script.
+  Keep secrets outside Git. Decide token transport and logout behaviour before authentication work.
+
+## Inventory and consistency
+
+For BK1, validate a positive integer and start a MongoDB transaction. In one conditional write,
+decrement seats only on an upcoming, unarchived event with sufficient inventory. Use the price
+from that operation to save a confirmed booking and its original total in the same session.
+Commit before reporting success. Abort both writes if persistence fails.
+
+For BK4, conditionally transition only the owner's confirmed booking to cancelled and increment
+the matching event's seats by the stored quantity in the same transaction. Require the event
+to be unstarted at the inventory write. Abort if either condition fails. A repeated request
+cannot claim the same confirmed booking twice.
+
+Deletion and rescheduling must check confirmed bookings and update the event within one
+transaction. Competing bookings also write the event, so a write conflict must trigger
+re-evaluation on retry. Test these races with isolated MongoDB replica-set data and deterministic
+time boundaries. Mock-only tests cannot establish database rollback or concurrency behaviour.
+
+## Sequence
+
+1. Plan the repository and evidence requirements.
+2. Set up workspaces, tooling, lockfile and test runners.
+3. Establish application startup, configuration and isolated database tests.
+4. Build authentication and admin permissions, then event management and search.
+5. Implement booking and cancellation with transaction and race tests for each behaviour.
+6. Build customer and admin interfaces with component tests.
+7. Exercise browser journeys, review responsiveness and verify submission evidence.
