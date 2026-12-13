@@ -35,7 +35,7 @@ export function App() {
               element={
                 token ? (
                   <section>
-                    <h1>Your account</h1>
+                    <h1>Discover events</h1>
                     <p>You're signed in to Eventora.</p>
                     <Button onClick={logout}>Log out</Button>
                   </section>
