@@ -10,6 +10,12 @@ export function App() {
       {token ? (
         <Routes>
           <Route
+            path="/bookings"
+            element={
+              <Dashboard key="history" {...{ token, admin, logout, expire }} />
+            }
+          />
+          <Route
             path="/account"
             element={<Dashboard {...{ token, admin, logout, expire }} />}
           />

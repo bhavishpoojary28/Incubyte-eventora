@@ -1,3 +1,4 @@
+import { History } from "./History";
 import { Checkout } from "./Modal";
 import { Filters } from "./Filters";
 import { useEffect, useMemo, useState } from "react";
@@ -25,6 +26,7 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
+    if (pathname === "/bookings") return;
     const abort = new AbortController();
     setLoading(true);
     setError("");
@@ -52,68 +54,75 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
           <Brand />
           <nav>
             <Link to="/account">Discover</Link>
+            <Link to="/bookings">My bookings</Link>
             {admin && <Link to="/admin">Manage events</Link>}
           </nav>
           <button onClick={logout}>Log out</button>
         </div>
       </header>
       <main className="wrap">
-        <h1>Discover events</h1>
-        <Filters
-          apply={(q) => {
-            setQuery(q);
-            reload((n) => n + 1);
-          }}
-        />
-        {loading ? (
-          <p role="status">Loading events...</p>
-        ) : error ? (
-          <div role="alert">
-            {error}
-            <button onClick={() => reload((n) => n + 1)}>Retry</button>
-          </div>
-        ) : !rows.length ? (
-          <p>No events found.</p>
+        {pathname === "/bookings" ? (
+          <History api={api} now={now} />
         ) : (
-          <div className="cards">
-            {rows.map((item) => {
-              const started = Date.parse(item.startsAt) <= now;
-              return (
-                <article key={item._id}>
-                  <div className="cover">{item.category}</div>
-                  <div className="info">
-                    <time dateTime={item.startsAt}>
-                      {dateLabel(item.startsAt)}
-                    </time>
-                    <h2>{item.name}</h2>
-                    <p>{item.venue}</p>
-                    <p>{item.availableSeats} seats left</p>
-                    <footer>
-                      <strong>{money(item.ticketPrice)}</strong>
-                      <button
-                        onClick={() => select(item)}
-                        disabled={started || !item.availableSeats}
-                      >
-                        {started
-                          ? "Started"
-                          : item.availableSeats
-                            ? "Book"
-                            : "Sold out"}
-                      </button>
-                    </footer>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-        {selected && (
-          <Checkout
-            item={selected}
-            api={api}
-            close={() => select(undefined)}
-            refresh={() => reload((n) => n + 1)}
-          />
+          <>
+            <h1>Discover events</h1>
+            <Filters
+              apply={(q) => {
+                setQuery(q);
+                reload((n) => n + 1);
+              }}
+            />
+            {loading ? (
+              <p role="status">Loading events...</p>
+            ) : error ? (
+              <div role="alert">
+                {error}
+                <button onClick={() => reload((n) => n + 1)}>Retry</button>
+              </div>
+            ) : !rows.length ? (
+              <p>No events found.</p>
+            ) : (
+              <div className="cards">
+                {rows.map((item) => {
+                  const started = Date.parse(item.startsAt) <= now;
+                  return (
+                    <article key={item._id}>
+                      <div className="cover">{item.category}</div>
+                      <div className="info">
+                        <time dateTime={item.startsAt}>
+                          {dateLabel(item.startsAt)}
+                        </time>
+                        <h2>{item.name}</h2>
+                        <p>{item.venue}</p>
+                        <p>{item.availableSeats} seats left</p>
+                        <footer>
+                          <strong>{money(item.ticketPrice)}</strong>
+                          <button
+                            onClick={() => select(item)}
+                            disabled={started || !item.availableSeats}
+                          >
+                            {started
+                              ? "Started"
+                              : item.availableSeats
+                                ? "Book"
+                                : "Sold out"}
+                          </button>
+                        </footer>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+            {selected && (
+              <Checkout
+                item={selected}
+                api={api}
+                close={() => select(undefined)}
+                refresh={() => reload((n) => n + 1)}
+              />
+            )}
+          </>
         )}
       </main>
     </div>
