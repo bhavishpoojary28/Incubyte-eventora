@@ -1,3 +1,4 @@
+import { Manage } from "./Manage";
 import { History } from "./History";
 import { Checkout } from "./Modal";
 import { Filters } from "./Filters";
@@ -65,13 +66,19 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
           <History api={api} now={now} />
         ) : (
           <>
-            <h1>Discover events</h1>
-            <Filters
-              apply={(q) => {
-                setQuery(q);
-                reload((n) => n + 1);
-              }}
-            />
+            <h1>
+              {pathname === "/admin" ? "Manage events" : "Discover events"}
+            </h1>
+            {pathname === "/admin" ? (
+              <Manage api={api} refresh={() => reload((n) => n + 1)} />
+            ) : (
+              <Filters
+                apply={(q) => {
+                  setQuery(q);
+                  reload((n) => n + 1);
+                }}
+              />
+            )}
             {loading ? (
               <p role="status">Loading events...</p>
             ) : error ? (
@@ -97,16 +104,18 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
                         <p>{item.availableSeats} seats left</p>
                         <footer>
                           <strong>{money(item.ticketPrice)}</strong>
-                          <button
-                            onClick={() => select(item)}
-                            disabled={started || !item.availableSeats}
-                          >
-                            {started
-                              ? "Started"
-                              : item.availableSeats
-                                ? "Book"
-                                : "Sold out"}
-                          </button>
+                          {pathname !== "/admin" && (
+                            <button
+                              onClick={() => select(item)}
+                              disabled={started || !item.availableSeats}
+                            >
+                              {started
+                                ? "Started"
+                                : item.availableSeats
+                                  ? "Book"
+                                  : "Sold out"}
+                            </button>
+                          )}
                         </footer>
                       </div>
                     </article>

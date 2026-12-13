@@ -9,6 +9,14 @@ export function App() {
     <BrowserRouter>
       {token ? (
         <Routes>
+          {admin && (
+            <Route
+              path="/admin"
+              element={
+                <Dashboard key="admin" {...{ token, admin, logout, expire }} />
+              }
+            />
+          )}
           <Route
             path="/bookings"
             element={
