@@ -51,3 +51,11 @@ test("register a customer with a private bcrypt hash", async () => {
   assert(await bcrypt.compare(user.password, stored.passwordHash));
   assert.equal(stored.password, undefined);
 });
+
+test("reject duplicate normalized email", async () => {
+  await register().expect(201);
+  await register({ ...user, email: " " + email + " " }).expect(409, {
+    error: "Email already registered",
+  });
+  assert.equal(await users().countDocuments(), 1);
+});
