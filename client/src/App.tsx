@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useSession } from "./useSession";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthForm } from "./AuthForm";
 import { Button } from "./ui";
 export function App() {
-  const [token, setToken] = useState("");
+  const { token, login, logout, notice } = useSession();
   return (
     <BrowserRouter>
       <main>
@@ -16,7 +16,7 @@ export function App() {
                 token ? (
                   <Navigate to="/account" replace />
                 ) : (
-                  <AuthForm key="register" register onLogin={setToken} />
+                  <AuthForm key="register" register onLogin={login} />
                 )
               }
             />
@@ -26,7 +26,7 @@ export function App() {
                 token ? (
                   <Navigate to="/account" replace />
                 ) : (
-                  <AuthForm onLogin={setToken} />
+                  <AuthForm notice={notice} onLogin={login} />
                 )
               }
             />
@@ -37,7 +37,7 @@ export function App() {
                   <section>
                     <h1>Your account</h1>
                     <p>You?re signed in to Eventora.</p>
-                    <Button onClick={() => setToken("")}>Log out</Button>
+                    <Button onClick={logout}>Log out</Button>
                   </section>
                 ) : (
                   <Navigate to="/login" replace />
