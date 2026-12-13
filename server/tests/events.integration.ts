@@ -67,3 +67,22 @@ test("require authenticated administrators for writes", async () => {
     .expect(403, { error: "Forbidden" });
   assert.equal(await events().countDocuments(), 0);
 });
+
+test("reject invalid event fields before writing", async () => {
+  for (const bad of [
+    { ticketPrice: -1 },
+    { ticketPrice: 1.5 },
+    { ticketPrice: "12" },
+    { availableSeats: -1 },
+    { availableSeats: 1.2 },
+    { startsAt: "2020-01-01T00:00:00Z" },
+    { startsAt: "2099-02-30T01:00:00Z" },
+    { startsAt: "2099-01-01" },
+    { venue: " " },
+    { eventCode: " " },
+    { deletedAt: null },
+  ])
+    await create({ ...event, ...bad }).expect(400, { error: "Invalid event" });
+  assert.equal(await events().countDocuments(), 0);
+  await create({ ...event, ticketPrice: 0, availableSeats: 0 }).expect(201);
+});
