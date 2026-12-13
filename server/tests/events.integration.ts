@@ -59,3 +59,11 @@ test("create an event with normalized code and UTC start", async () => {
   assert.equal(saved?.availableSeats, 5);
   assert.equal(saved?.ticketPrice, 50000);
 });
+
+test("require authenticated administrators for writes", async () => {
+  await create().unset("Authorization").expect(401, { error: "Unauthorized" });
+  await create()
+    .set("Authorization", customer)
+    .expect(403, { error: "Forbidden" });
+  assert.equal(await events().countDocuments(), 0);
+});
