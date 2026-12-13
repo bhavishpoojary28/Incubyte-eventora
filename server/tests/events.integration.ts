@@ -1,0 +1,52 @@
+import { before, after, beforeEach, test } from "node:test";
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import mongoose, { Types } from "mongoose";
+import { MongoMemoryReplSet } from "mongodb-memory-server-core";
+import jwt from "jsonwebtoken";
+import request from "supertest";
+import { createApp } from "../src/app";
+const secret = randomBytes(32).toString("hex");
+const api = request(createApp(secret));
+const url = "/api/events";
+const events = () => mongoose.connection.collection("events");
+const bookings = () => mongoose.connection.collection("bookings");
+let replica: MongoMemoryReplSet;
+let admin: string, customer: string;
+const details = {
+  eventCode: " ev-01 ",
+  name: "Jazz Night",
+  venue: "Town Hall",
+  category: "Music",
+  startsAt: "2099-04-02T18:00:00+05:30",
+  ticketPrice: 50000,
+};
+const event = { ...details, availableSeats: 5 };
+const create = (data: object = event) =>
+  api.post(url).set("Authorization", admin).send(data);
+before(async () => {
+  replica = await MongoMemoryReplSet.create({
+    binary: { version: "8.0.12" },
+    replSet: { count: 1 },
+  });
+  await mongoose.connect(replica.getUri("events_test"));
+  async function identity(role: string) {
+    const { insertedId } = await mongoose.connection
+      .collection("users")
+      .insertOne({ role, email: role + "@example.org" });
+    return (
+      "Bearer " +
+      jwt.sign({}, secret, { subject: insertedId.toString(), expiresIn: "1h" })
+    );
+  }
+  admin = await identity("admin");
+  customer = await identity("customer");
+});
+beforeEach(async () => {
+  await events().deleteMany({});
+  await bookings().deleteMany({});
+});
+after(async () => {
+  await mongoose.disconnect();
+  await replica?.stop();
+});
