@@ -25,3 +25,21 @@ test("never retry authentication failures", async () => {
   ).rejects.toBe(error);
   expect(configure).not.toHaveBeenCalled();
 });
+
+test("read active adapter DNS without loading slow Windows networking cmdlets", () => {
+  const shell = jest
+    .spyOn(require("node:child_process"), "execFileSync")
+    .mockReturnValue("192.0.2.1");
+  const dns = jest
+    .spyOn(require("node:dns"), "setServers")
+    .mockImplementation(() => undefined);
+  try {
+    require("../src/database").useAdapterDns();
+    expect(shell.mock.calls[0]?.[1]).toContainEqual(
+      expect.stringContaining("GetAllNetworkInterfaces"),
+    );
+    expect(dns).toHaveBeenCalledWith(["192.0.2.1"]);
+  } finally {
+    jest.restoreAllMocks();
+  }
+});
