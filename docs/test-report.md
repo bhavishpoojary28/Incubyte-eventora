@@ -1,4 +1,40 @@
-# Phase 2 foundation verification
+# Eventora test report
+
+## Phase 3 authentication at 7675164
+
+The following Red and Green commits were recorded after running the relevant tests.
+
+| Behaviour | Red | Green |
+| --- | --- | --- |
+| AUTH1 registration, bcrypt storage and safe response | 6ad70ca | 059efac |
+| Normalised email conflicts | 92accb8 | f14df48 |
+| Registration input boundaries | c55eaaa | 6d78d70 |
+| Public role injection | 8cad532 | 5171400 |
+| AUTH2 rejected credentials | 943a795 | 2f9720a |
+| Successful login and signed token | 3a6a8ab | 0bc113f |
+| AUTH3 bearer guard on test routes | 1c32931 | 2e3e830 |
+| Current administrator role | e58fc6a | 0670db6 |
+| Signing key configuration | 70e6206 | 184505e |
+| Create-only provisioning | 2e0a1a1 | 2b3f6a6 |
+
+The first failing assertion in a grouped case stops that case. Each Green run exercised
+all assertions. The auth suite uses generated fixture credentials and a temporary replica set.
+No Atlas data or real administrator accounts were used.
+
+- npm test passed 12 Jest tests across 3 suites and 1 Vitest test. One Jest test wraps
+  9 native Node authentication tests in server/tests/auth.integration.ts.
+- npm run typecheck, npm run lint, npm run format:check and npm run build passed.
+- npm audit --omit=dev returned zero findings. The install reported 18 moderate development findings.
+- Native Node coverage for server/src/auth only measured 98.81% lines, 91.15% branches
+  and 98.21% functions. This excludes app.ts, startup configuration and client code.
+
+Reproduce the scoped measurement from the repository root.
+
+```powershell
+node --import tsx --test --experimental-test-coverage "--test-coverage-include=server/src/auth/*.ts" server/tests/auth.integration.ts
+```
+
+## Phase 2 foundation verification
 
 Windows, Node 24.18.0, npm 11.16.0. Results cover the foundation at 6130fd9.
 

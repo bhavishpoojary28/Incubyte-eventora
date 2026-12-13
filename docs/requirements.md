@@ -36,7 +36,7 @@ All event and booking routes require authentication. Admin permissions are enfor
 ## Additional project commitments (M)
 
 - [x] M1 Strict TypeScript, dependencies, lockfile, lint, formatting and builds for both packages. See root tsconfig.json, package-lock.json, commits 2cc8879 and 1f54a8d and [Phase 2 checks](test-report.md).
-- [ ] M2 Verify normalised unique emails, bcrypt hashes, safe responses, JWT expiry, Zod validation, blocked role injection and separate admin provisioning.
+- [x] M2 Verified normalised unique emails, bcrypt hashes, safe responses, JWT expiry, Zod validation, blocked role injection and separate admin provisioning. See server/src/auth, server/tests/auth.integration.ts and [Phase 3 results](test-report.md). AUTH1 and AUTH2 pass. AUTH3 has middleware evidence only until protected routes exist.
 - [ ] M3 Verify database code uniqueness, UTC dates, integer minor units, unit price snapshots and combined search boundaries.
 - [ ] M4 Run isolated replica-set tests for last-seat contention, failed booking rollback, cancellation rollback and concurrent cancellation. Never target shared development or production data.
 - [ ] M5 Test logout, protected navigation, confirmations, loading, errors, empty states, accessibility and mobile through desktop layouts.

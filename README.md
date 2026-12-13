@@ -4,18 +4,32 @@ Eventora is a planned event ticket booking application for the Incubyte TDD kata
 Customers will discover upcoming events, book tickets and cancel eligible bookings.
 Administrators will manage events and inventory.
 
-**Phase 2 provides a runnable foundation.** The client displays an Eventora heading.
-The API connects to MongoDB and returns JSON for unknown routes. Domain features are pending.
+**Phase 3 provides backend registration, login and authorization middleware.**
+The client displays an Eventora heading. Events, bookings and authentication screens are pending.
 
 ## Features and API
 
 The [requirements checklist](docs/requirements.md) tracks the 11 routes, business rules,
-user journeys and expected evidence. All application features are pending.
+user journeys and expected evidence.
+
+Send JSON to the following public endpoints.
+
+| Method and path | Body | Response |
+| --- | --- | --- |
+| POST /api/auth/register | name, email, password | 201 with id, name, email and role. Duplicate email returns 409 |
+| POST /api/auth/login | email, password | 200 with token. Incorrect credentials return 401 |
+
+Invalid bodies return 400. Use a nonblank name of up to 100 characters, a valid email
+and a password of at least 8 characters and at most 72 UTF-8 bytes. Extra keys including
+role are rejected. Emails are trimmed and lowercased. Passwords are hashed with bcrypt cost 12.
+Use HTTPS outside local development. Treat tokens as secrets. HS256 tokens last one hour.
+Future protected routes will accept Authorization: Bearer <token> and check current database roles.
+The middleware tests use private test fixtures. No diagnostic route is exposed by the API.
 
 ## Technology stack
 
 The client uses React, TypeScript, Vite, React Router, HTML5, CSS3 and Tailwind.
-The server uses Node.js, Express, TypeScript, Mongoose and Zod. JWT and bcrypt are planned.
+The server uses Node.js, Express, TypeScript, Mongoose, Zod, jsonwebtoken and bcrypt.
 npm workspaces share a lockfile, ESLint and Prettier.
 
 ## Architecture and database design
@@ -34,6 +48,15 @@ prepare a dedicated MongoDB Atlas development database or a persistent local Mon
 Keep database credentials and signing keys in ignored local environment files.
 Copy `server/.env.example` to `server/.env` if absent. Set MONGODB_URI privately to your
 development database URI. NODE_ENV defaults to development and PORT defaults to 5000.
+Set JWT_SECRET to a private random key of at least 32 characters. To generate a key for
+the current PowerShell session without printing it, run the following before starting the server.
+
+```powershell
+$env:JWT_SECRET = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Changing the key invalidates existing tokens. Use a stable secret from private configuration
+when tokens need to survive restarts.
 The client needs no configuration yet. Its example reserves a public API URL for later.
 Never put credentials in VITE variables or AI chats.
 
@@ -46,7 +69,25 @@ Run `npm run build` to produce both dist directories and `npm start -w server` f
 
 ## Administrator provisioning
 
-A separate provisioning script is planned. Public registration will only create customers.
+Only trusted database operators should run this local command. Confirm the target database
+in server/.env first. Use a new email and a strong unique password. An existing account
+will never be promoted or overwritten. From the root in PowerShell run the following.
+
+```powershell
+$env:ADMIN_NAME = Read-Host 'Administrator name'
+$env:ADMIN_EMAIL = Read-Host 'Administrator email'
+$password = Read-Host 'New administrator password' -AsSecureString
+try {
+  $env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $password).Password
+  npm.cmd run admin:create -w server
+} finally {
+  Remove-Item Env:ADMIN_PASSWORD, Env:ADMIN_EMAIL, Env:ADMIN_NAME -ErrorAction SilentlyContinue
+  $password.Dispose()
+}
+```
+
+The password briefly exists in the process environment. Use a trusted machine.
+Keep admin variables out of files, command arguments and source control.
 
 ## Testing and results
 
@@ -54,7 +95,7 @@ Run `npm test` for Jest, Supertest, Vitest and React Testing Library. The lifecy
 launches a temporary single-node MongoDB 8.0.12 replica set and may download the binary
 on first use. It supplies its own local URI. No Atlas account is needed for tests.
 Use `npm run typecheck`, `npm run lint` and `npm run format:check` for static checks.
-See the [Phase 2 results](docs/test-report.md). Playwright journeys are pending.
+See the [test report](docs/test-report.md). Playwright journeys are pending.
 
 ### Red-Green-Refactor workflow
 
@@ -83,6 +124,8 @@ OpenAI Codex reviewed the assessment, inspected the environment, compared requir
 drafted the design and checklist, and prepared the initial Git repository and documentation.
 In Phase 2 Codex configured both workspaces, wrote and ran tests, implemented startup and
 shutdown, and moved the driver lifecycle check to a child Node process after a Jest handshake failure.
+In Phase 3 Codex wrote and ran authentication tests, implemented account creation, login,
+JWT checks and administrator provisioning, then consolidated the shared account creation logic.
 This work identified decisions to test later, including cancellation races and price changes.
 
 The author's personal reflection is pending. The root `prompts/` directory is reserved for
