@@ -354,3 +354,34 @@ test("roll back the status change when MongoDB rejects seat restoration", async 
   await cancel(order._id).expect(200);
   assert.equal((await events().findOne({ _id: id }))?.availableSeats, 5);
 });
+
+test("refuse cancellation at or after the event start without changing either record", async () => {
+  const id = await seed();
+  const { body: order } = await book(id).expect(201);
+  const now = Date.now();
+  const { mock } = await import("node:test");
+  mock.timers.enable({ apis: ["Date"], now });
+  try {
+    for (const offset of [0, -1000]) {
+      await events().updateOne(
+        { _id: id },
+        { $set: { startsAt: new Date(now + offset) } },
+      );
+      await cancel(order._id).expect(409, {
+        error: "Cancellation unavailable",
+      });
+      assert.equal(
+        (await bookings().findOne({ eventId: id }))?.status,
+        "confirmed",
+      );
+      assert.equal((await events().findOne({ _id: id }))?.availableSeats, 3);
+    }
+    await events().updateOne(
+      { _id: id },
+      { $set: { startsAt: new Date(now + 1) } },
+    );
+    await cancel(order._id).expect(200);
+  } finally {
+    mock.timers.reset();
+  }
+});
