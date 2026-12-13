@@ -5,20 +5,29 @@ export async function reserve(
   userId: string,
   tickets: number,
 ) {
+  const bookedAt = new Date();
   const event = await Event.findOneAndUpdate(
-    { _id: eventId, deletedAt: null, availableSeats: { $gte: tickets } },
+    {
+      _id: eventId,
+      deletedAt: null,
+      startsAt: { $gt: bookedAt },
+      availableSeats: { $gte: tickets },
+    },
     { $inc: { availableSeats: -tickets } },
   );
-  if (!event)
-    return (await Event.exists({ _id: eventId, deletedAt: null }))
-      ? ("Insufficient seats" as const)
-      : null;
+  if (!event) {
+    const current = await Event.findOne({ _id: eventId, deletedAt: null });
+    if (!current) return null;
+    return current.startsAt <= bookedAt
+      ? "Event already started"
+      : "Insufficient seats";
+  }
   return Booking.create({
     unitPrice: event.ticketPrice,
     totalPrice: event.ticketPrice * tickets,
     userId,
     eventId,
     tickets,
-    bookedAt: new Date(),
+    bookedAt,
   });
 }
