@@ -1,3 +1,4 @@
+import { Filters } from "./Filters";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Brand } from "./ui";
@@ -56,6 +57,12 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
       </header>
       <main className="wrap">
         <h1>Discover events</h1>
+        <Filters
+          apply={(q) => {
+            setQuery(q);
+            reload((n) => n + 1);
+          }}
+        />
         {loading ? (
           <p role="status">Loading events...</p>
         ) : error ? (
