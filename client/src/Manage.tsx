@@ -1,3 +1,5 @@
+import { Cover } from "./Cover";
+import { templates, draftFor } from "./templates";
 import { useState, type FormEvent } from "react";
 import { type Listing, type RequestApi } from "./events";
 import { Modal, useAction } from "./Modal";
@@ -91,7 +93,10 @@ function Editor({
   close: () => void;
   done: (s: string) => void;
 }) {
-  const { item } = edit;
+  const [draft, setDraft] = useState<ReturnType<typeof draftFor>>();
+  const item = edit.item;
+  const initial = item ?? draft;
+  const [category, setCategory] = useState(item?.category ?? "");
   const { busy, run, problem } = useAction();
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -168,66 +173,105 @@ function Editor({
           </label>
         ) : (
           <>
-            <label>
-              Event name
-              <input
-                name="name"
-                defaultValue={item?.name}
-                required
-                maxLength={200}
-              />
-            </label>
-            <label>
-              Event code
-              <input
-                name="code"
-                defaultValue={item?.eventCode}
-                required
-                maxLength={200}
-              />
-            </label>
-            <label>
-              Venue
-              <input
-                name="venue"
-                defaultValue={item?.venue}
-                required
-                maxLength={200}
-              />
-            </label>
-            <label>
-              Category
-              <input
-                name="category"
-                defaultValue={item?.category}
-                required
-                maxLength={200}
-              />
-            </label>
-            <label>
-              Local start
-              <input
-                type="datetime-local"
-                name="start"
-                defaultValue={item ? localTime(item.startsAt) : ""}
-                required
-              />
-            </label>
-            <label>
-              Price (INR)
-              <input
-                name="price"
-                defaultValue={item ? (item.ticketPrice / 100).toFixed(2) : ""}
-                inputMode="decimal"
-                required
-              />
-            </label>
             {!item && (
               <label>
-                Initial seats
-                <input type="number" min="0" name="seats" required />
+                Event template
+                <select
+                  value={draft?.eventCode ?? ""}
+                  onChange={(e) => {
+                    const next = draftFor(e.target.value);
+                    setDraft(next);
+                    setCategory(next?.category ?? "");
+                  }}
+                >
+                  <option value="">Blank event</option>
+                  {templates.map((t) => (
+                    <option key={t.eventCode} value={t.eventCode}>
+                      {t.category} / {t.name}
+                    </option>
+                  ))}
+                </select>
               </label>
             )}
+            {category && (
+              <div role="img" aria-label={category + " poster"}>
+                <Cover category={category} />
+              </div>
+            )}
+            <fieldset
+              className="event-fields"
+              key={draft?.eventCode ?? "custom"}
+            >
+              <label>
+                Event name
+                <input
+                  name="name"
+                  defaultValue={initial?.name}
+                  required
+                  maxLength={200}
+                />
+              </label>
+              <label>
+                Event code
+                <input
+                  name="code"
+                  defaultValue={initial?.eventCode}
+                  required
+                  maxLength={200}
+                />
+              </label>
+              <label>
+                Venue
+                <input
+                  name="venue"
+                  defaultValue={initial?.venue}
+                  required
+                  maxLength={200}
+                />
+              </label>
+              <label>
+                Category
+                <input
+                  name="category"
+                  onChange={(e) => setCategory(e.target.value)}
+                  defaultValue={initial?.category}
+                  required
+                  maxLength={200}
+                />
+              </label>
+              <label>
+                Local start
+                <input
+                  type="datetime-local"
+                  name="start"
+                  defaultValue={initial ? localTime(initial.startsAt) : ""}
+                  required
+                />
+              </label>
+              <label>
+                Price (INR)
+                <input
+                  name="price"
+                  defaultValue={
+                    initial ? (initial.ticketPrice / 100).toFixed(2) : ""
+                  }
+                  inputMode="decimal"
+                  required
+                />
+              </label>
+              {!item && (
+                <label>
+                  Initial seats
+                  <input
+                    type="number"
+                    min="0"
+                    name="seats"
+                    defaultValue={draft?.availableSeats}
+                    required
+                  />
+                </label>
+              )}
+            </fieldset>
           </>
         )}
         {problem && <p role="alert">{problem}</p>}
