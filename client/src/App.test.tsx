@@ -236,3 +236,20 @@ async function signInAs(role = "customer", rows: object[] = [gig]) {
   await screen.findByText("Midnight Jazz");
   return mock;
 }
+
+test("display upcoming events and disable sold out and started tickets", async () => {
+  const mock = await signInAs("customer", [
+    gig,
+    { ...gig, _id: "b", name: "Full", availableSeats: 0 },
+    { ...gig, _id: "c", name: "Past", startsAt: "2001-01-01" },
+  ]);
+  expect(mock.mock.calls[1][0]).toBe("/api/events");
+  expect(mock.mock.calls[1][1].headers.Authorization).toMatch(/^Bearer /);
+  expect(
+    screen.getByRole("button", { name: "Sold out" }).hasAttribute("disabled"),
+  ).toBe(true);
+  expect(
+    screen.getByRole("button", { name: "Started" }).hasAttribute("disabled"),
+  ).toBe(true);
+  expect(screen.queryByText("Manage events")).toBeNull();
+});
