@@ -457,3 +457,24 @@ test("preview a concert template before publishing a real event", async () => {
     ),
   ).toBe(true);
 });
+
+test("combine city and category shortcuts with search and reset", async () => {
+  const mock = await signInAs("customer", [
+    { ...gig, venue: "Town Hall, Mumbai" },
+  ]);
+  enter("City", "Mumbai");
+  await screen.findByText("Midnight Jazz");
+  expect(mock.mock.calls.at(-1)?.[0]).toContain("venue=Mumbai");
+  enter("Event name", "Jazz");
+  click("Music");
+  await screen.findByText("Midnight Jazz");
+  const params = new URLSearchParams(mock.mock.calls.at(-1)?.[0].split("?")[1]);
+  expect(Object.fromEntries(params)).toEqual({
+    venue: "Mumbai",
+    name: "Jazz",
+    category: "Music",
+  });
+  click("Clear filters");
+  await screen.findByText("Midnight Jazz");
+  expect(mock.mock.calls.at(-1)?.[0]).toBe("/api/events");
+});
