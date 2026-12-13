@@ -101,10 +101,10 @@ export function AuthForm({
         <Button disabled={busy} type="submit">
           {register
             ? busy
-              ? "Creating account?"
+              ? "Creating account..."
               : "Create account"
             : busy
-              ? "Signing in?"
+              ? "Signing in..."
               : "Sign in"}
         </Button>
       </form>

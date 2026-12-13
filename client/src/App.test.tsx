@@ -3,7 +3,6 @@ import {
   render,
   screen,
   fireEvent,
-  waitFor,
   act,
 } from "@testing-library/react";
 import { expect, test, afterEach, vi } from "vitest";
@@ -74,7 +73,7 @@ test("show progress and recover from rejected credentials", async () => {
   click("Sign in");
   expect(
     screen
-      .getByRole("button", { name: "Signing in?" })
+      .getByRole("button", { name: "Signing in..." })
       .hasAttribute("disabled"),
   ).toBe(true);
   resolve(reply({}, 401));

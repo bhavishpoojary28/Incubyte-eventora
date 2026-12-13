@@ -1,14 +1,14 @@
 import { useSession } from "./useSession";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthForm } from "./AuthForm";
-import { Button } from "./ui";
+import { Button, Brand } from "./ui";
 export function App() {
   const { token, login, logout, notice } = useSession();
   return (
     <BrowserRouter>
       <main>
         <div className="panel">
-          <div className="brand">Eventora</div>
+          <Brand />
           <Routes>
             <Route
               path="/register"
@@ -36,7 +36,7 @@ export function App() {
                 token ? (
                   <section>
                     <h1>Your account</h1>
-                    <p>You?re signed in to Eventora.</p>
+                    <p>You're signed in to Eventora.</p>
                     <Button onClick={logout}>Log out</Button>
                   </section>
                 ) : (
@@ -47,6 +47,11 @@ export function App() {
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
         </div>
+        <aside className="poster" aria-hidden="true">
+          <img src="/tickets.svg" alt="" />
+          <h2>Be there live.</h2>
+          <p>From intimate gigs to sold-out shows, find your next event.</p>
+        </aside>
       </main>
     </BrowserRouter>
   );
