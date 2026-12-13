@@ -1,3 +1,4 @@
+import { journeys } from "./journeys";
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
 import { MongoMemoryReplSet } from "mongodb-memory-server-core";
@@ -35,6 +36,7 @@ async function check() {
           channel: process.env.CHROME_CHANNEL || "chrome",
         });
         try {
+          await journeys(browser, site.resolvedUrls!.local[0]!);
           for (const [width, height] of [
             [1440, 900],
             [768, 1024],
