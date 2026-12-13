@@ -478,3 +478,18 @@ test("combine city and category shortcuts with search and reset", async () => {
   await screen.findByText("Midnight Jazz");
   expect(mock.mock.calls.at(-1)?.[0]).toBe("/api/events");
 });
+
+test("retain event details and booking when concert photography fails", async () => {
+  await signInAs();
+  const image = screen.getByAltText(
+    "Audience cheering at a live music festival",
+  );
+  expect(image.getAttribute("src")).toBe("/photos/music.jpg");
+  fireEvent.error(image);
+  expect(
+    screen.queryByAltText("Audience cheering at a live music festival"),
+  ).toBeNull();
+  expect(screen.getByText("Midnight Jazz")).toBeTruthy();
+  click("Book");
+  expect(screen.getByLabelText("Tickets")).toBeTruthy();
+});
