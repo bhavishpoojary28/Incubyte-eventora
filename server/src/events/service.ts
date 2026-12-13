@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { Event } from "./event";
 import type { z } from "zod";
-import type { details, creation } from "./validation";
+import type { searchQuery, details, creation } from "./validation";
 
 type Change =
   { kind: "archive" } | { kind: "update"; fields: z.infer<typeof details> };
@@ -37,11 +37,16 @@ export async function createEvent(data: z.infer<typeof creation>) {
   await Event.init();
   return Event.create(data);
 }
-export function upcoming() {
-  return Event.find({ deletedAt: null, startsAt: { $gt: new Date() } }).sort({
-    startsAt: 1,
-    _id: 1,
-  });
+function literal(value: string, exact = false) {
+  const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(exact ? "^" + escaped + "$" : escaped, "i");
+}
+export function upcoming(filters: z.infer<typeof searchQuery> = {}) {
+  return Event.find({
+    ...(filters.name && { name: literal(filters.name) }),
+    deletedAt: null,
+    startsAt: { $gt: new Date() },
+  }).sort({ startsAt: 1, _id: 1 });
 }
 export async function addSeats(id: string, seats: number) {
   const filter = { _id: id, deletedAt: null };

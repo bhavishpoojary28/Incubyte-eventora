@@ -1,11 +1,11 @@
 import { Router } from "express";
 import { Types } from "mongoose";
 import { requireAdmin } from "../auth/middleware";
-import { creation, details, addition } from "./validation";
+import { searchQuery, creation, details, addition } from "./validation";
 import { createEvent, upcoming, changeEvent, addSeats } from "./service";
 export const events = Router();
 const missing = { error: "Event not found" };
-events.get(["/", "/search"], async (_req, res) => {
+events.get("/", async (_req, res) => {
   res.json(await upcoming());
 });
 events.post("/", requireAdmin, async (req, res) => {
@@ -63,4 +63,12 @@ events.delete("/:id", requireAdmin, async (req, res) => {
     return;
   }
   res.sendStatus(204);
+});
+events.get("/search", async (req, res) => {
+  const result = searchQuery.safeParse(req.query);
+  if (!result.success) {
+    res.status(400).json({ error: "Invalid search filters" });
+    return;
+  }
+  res.json(await upcoming(result.data));
 });
