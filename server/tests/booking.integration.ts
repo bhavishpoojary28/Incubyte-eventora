@@ -385,3 +385,21 @@ test("refuse cancellation at or after the event start without changing either re
     mock.timers.reset();
   }
 });
+
+test("preserve a confirmed booking if restoring seats would overflow", async () => {
+  const id = await seed();
+  const { body: order } = await book(id).expect(201);
+  await events().updateOne(
+    { _id: id },
+    { $set: { availableSeats: Number.MAX_SAFE_INTEGER } },
+  );
+  await cancel(order._id).expect(409);
+  assert.equal(
+    (await events().findOne({ _id: id }))?.availableSeats,
+    Number.MAX_SAFE_INTEGER,
+  );
+  assert.equal(
+    (await bookings().findOne({ eventId: id }))?.status,
+    "confirmed",
+  );
+});
