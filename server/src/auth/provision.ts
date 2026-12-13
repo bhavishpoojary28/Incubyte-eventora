@@ -1,3 +1,4 @@
+import { connectDatabase } from "../database";
 import mongoose from "mongoose";
 import { createAccount } from "./service";
 import { registration } from "./validation";
@@ -12,7 +13,7 @@ async function provision() {
   });
   if (!MONGODB_URI) throw new Error();
   try {
-    await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
+    await connectDatabase(MONGODB_URI);
     await createAccount(input, "admin");
     console.log("Administrator created");
   } finally {
