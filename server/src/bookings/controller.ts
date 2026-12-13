@@ -36,6 +36,10 @@ export const cancelBooking: RequestHandler<{ id: string }> = async (
     return;
   }
   const result = await cancelFor(req.params.id, res.locals.user.id);
+  if (result === "already-cancelled") {
+    res.status(409).json({ error: "Booking already cancelled" });
+    return;
+  }
   if (!result) {
     res.status(404).json({ error: "Booking not found" });
     return;

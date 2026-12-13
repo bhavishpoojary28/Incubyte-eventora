@@ -51,11 +51,14 @@ export function historyFor(userId: string) {
 }
 export async function cancelFor(id: string, userId: string) {
   const booking = await Booking.findOneAndUpdate(
-    { _id: id, userId },
+    { _id: id, userId, status: "confirmed" },
     { $set: { status: "cancelled", cancelledAt: new Date() } },
     { returnDocument: "after" },
   );
-  if (!booking) return null;
+  if (!booking)
+    return (await Booking.exists({ _id: id, userId }))
+      ? ("already-cancelled" as const)
+      : null;
   await Event.updateOne(
     { _id: booking.eventId },
     { $inc: { availableSeats: booking.tickets } },
