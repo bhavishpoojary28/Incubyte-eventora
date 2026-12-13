@@ -243,3 +243,26 @@ test("booking and archival cannot both commit", async () => {
     await unchanged(id);
   }
 });
+const history = (token = customer) =>
+  api.get("/api/bookings/me").set("Authorization", token);
+const cancel = (id: string, token = customer) =>
+  api.post("/api/bookings/" + id + "/cancel").set("Authorization", token);
+
+test("scope history to the authenticated owner and ignore supplied identity", async () => {
+  await api.get("/api/bookings/me").expect(401);
+  await history().expect(200, []);
+  const id = await seed();
+  const first = await book(id).expect(201);
+  const other = await book(id).set("Authorization", admin).expect(201);
+  const second = await book(id, { tickets: 1 }).expect(201);
+  const own = await history().query({ userId: other.body.userId }).expect(200);
+  assert.deepEqual(
+    own.body.map((row: { _id: string }) => row._id),
+    [second.body._id, first.body._id],
+  );
+  const theirs = await history(admin).expect(200);
+  assert.deepEqual(
+    theirs.body.map((row: { _id: string }) => row._id),
+    [other.body._id],
+  );
+});
