@@ -1,8 +1,18 @@
 import { authenticate } from "./api";
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Field, Button } from "./ui";
-export function AuthForm({ onLogin }: { onLogin: (token: string) => void }) {
+export function AuthForm({
+  onLogin,
+  register = false,
+  notice,
+}: {
+  register?: boolean;
+  notice?: string;
+  onLogin: (token: string) => void;
+}) {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
@@ -11,9 +21,12 @@ export function AuthForm({ onLogin }: { onLogin: (token: string) => void }) {
     if (busy) return;
     setFailure("");
     const fields = new FormData(e.currentTarget);
+    const name = String(fields.get("name") ?? "").trim();
     const email = String(fields.get("email")).trim();
     const password = String(fields.get("password"));
     const problems: Record<string, string> = {};
+    if (register && (!name || name.length > 100))
+      problems.name = "Enter your full name (up to 100 characters).";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       problems.email = "Enter a valid email address.";
     if (password.length < 8 || new TextEncoder().encode(password).length > 72)
@@ -22,6 +35,11 @@ export function AuthForm({ onLogin }: { onLogin: (token: string) => void }) {
     if (Object.keys(problems).length) return;
     setBusy(true);
     try {
+      if (register) {
+        await authenticate("register", { email, password, name });
+        navigate("/login", { replace: true, state: { created: true } });
+        return;
+      }
       const data = await authenticate("login", { email, password });
       onLogin(data.token);
     } catch (error) {
@@ -36,9 +54,27 @@ export function AuthForm({ onLogin }: { onLogin: (token: string) => void }) {
   }
   return (
     <section>
-      <h1>Welcome back</h1>
-      <p>Sign in to manage your event bookings.</p>
+      <h1>{register ? "Create your account" : "Welcome back"}</h1>
+      <p>
+        {register
+          ? "Join Eventora to book and manage your tickets."
+          : "Sign in to manage your event bookings."}
+      </p>
+      {!register && (notice || location.state?.created) && (
+        <p role="status">{notice || "Account created. Sign in to continue."}</p>
+      )}
       <form noValidate onSubmit={submit}>
+        {register && (
+          <Field
+            label="Full name"
+            error={errors.name}
+            id="name"
+            name="name"
+            autoComplete="name"
+            placeholder="Your full name"
+            required
+          />
+        )}
         <Field
           error={errors.email}
           label="Email address"
@@ -55,17 +91,34 @@ export function AuthForm({ onLogin }: { onLogin: (token: string) => void }) {
           type="password"
           id="password"
           name="password"
-          placeholder="Enter your password"
-          autoComplete="current-password"
+          placeholder={
+            register ? "At least 8 characters" : "Enter your password"
+          }
+          autoComplete={register ? "new-password" : "current-password"}
           required
         />
         {failure && <p role="alert">{failure}</p>}
         <Button disabled={busy} type="submit">
-          {busy ? "Signing in?" : "Sign in"}
+          {register
+            ? busy
+              ? "Creating account?"
+              : "Create account"
+            : busy
+              ? "Signing in?"
+              : "Sign in"}
         </Button>
       </form>
-      <p>
-        New to Eventora? <Link to="/register">Create account</Link>
+      <p className="switch">
+        {register ? "Already have an account?" : "New to Eventora?"}{" "}
+        <Link
+          aria-disabled={busy}
+          onClick={(e) => {
+            if (busy) e.preventDefault();
+          }}
+          to={register ? "/login" : "/register"}
+        >
+          {register ? "Sign in" : "Create account"}
+        </Link>
       </p>
     </section>
   );

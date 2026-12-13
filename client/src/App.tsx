@@ -11,6 +11,16 @@ export function App() {
           <div className="brand">Eventora</div>
           <Routes>
             <Route
+              path="/register"
+              element={
+                token ? (
+                  <Navigate to="/account" replace />
+                ) : (
+                  <AuthForm key="register" register onLogin={setToken} />
+                )
+              }
+            />
+            <Route
               path="/login"
               element={
                 token ? (
