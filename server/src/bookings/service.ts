@@ -29,9 +29,11 @@ export async function reserve(
         ? "Event already started"
         : "Insufficient seats";
     }
+    const totalPrice = event.ticketPrice * tickets;
+    if (!Number.isSafeInteger(totalPrice)) throw new TotalOverflow();
     return new Booking({
       unitPrice: event.ticketPrice,
-      totalPrice: event.ticketPrice * tickets,
+      totalPrice,
       userId,
       eventId,
       tickets,
@@ -39,3 +41,5 @@ export async function reserve(
     }).save({ session });
   });
 }
+
+export class TotalOverflow extends Error {}

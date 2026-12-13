@@ -1,3 +1,4 @@
+import { TotalOverflow } from "./bookings/service";
 import { BookingConflict } from "./events/service";
 import { authenticate } from "./auth/middleware";
 import { events } from "./events/routes";
@@ -14,6 +15,10 @@ export function createApp(secret: string) {
   const errors: ErrorRequestHandler = (err, _req, res, next) => {
     if (res.headersSent) {
       next(err);
+      return;
+    }
+    if (err instanceof TotalOverflow) {
+      res.status(409).json({ error: "Booking total exceeds safe limit" });
       return;
     }
     if (err instanceof BookingConflict) {
