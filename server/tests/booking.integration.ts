@@ -72,3 +72,27 @@ async function unchanged(id: Types.ObjectId, seats = 5) {
   );
   assert.equal(await bookings().countDocuments({ eventId: id }), 0);
 }
+
+test("confirm tickets for the authenticated user and decrement inventory", async () => {
+  const id = await seed();
+  await book(id).unset("Authorization").expect(401);
+  const before = Date.now();
+  const { body } = await book(id).expect(201);
+  const saved = await bookings().findOne({ eventId: id });
+  assert(saved);
+  assert.equal(saved._id.toString(), body._id);
+  assert.equal(
+    saved.userId.toString(),
+    (await mongoose.connection
+      .collection("users")
+      .findOne({ role: "customer" }))!._id.toString(),
+  );
+  assert.equal(saved.tickets, 2);
+  assert.equal(saved.status, "confirmed");
+  assert(
+    saved.bookedAt instanceof Date &&
+      saved.bookedAt.getTime() >= before &&
+      saved.bookedAt.getTime() <= Date.now(),
+  );
+  assert.equal((await events().findOne({ _id: id }))?.availableSeats, 3);
+});
