@@ -108,3 +108,36 @@ test("open protected account after login and clear session on logout", async () 
   ).toBeTruthy();
   expect(location.pathname).toBe("/login");
 });
+
+test("register with name and handle duplicates before returning to login", async () => {
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(reply({}, 409))
+    .mockResolvedValueOnce(reply({ role: "customer" }, 201));
+  vi.stubGlobal("fetch", fetcher);
+  open();
+  fireEvent.click(screen.getByRole("link", { name: "Create account" }));
+  await screen.findByLabelText("Full name");
+  fill();
+  click("Create account");
+  expect(screen.getByRole("alert").textContent).toContain("name");
+  enter("Full name", " Sam ");
+  click("Create account");
+  await screen.findByText("This email is already registered.");
+  click("Create account");
+  await screen.findByText("Account created. Sign in to continue.");
+  expect(location.pathname).toBe("/login");
+  expect(fetcher).toHaveBeenCalledWith(
+    "/api/auth/register",
+    expect.objectContaining({
+      body: JSON.stringify({
+        email: "sam@example.org",
+        password: "test-only-input",
+        name: "Sam",
+      }),
+    }),
+  );
+  expect((screen.getByLabelText("Password") as HTMLInputElement).value).toBe(
+    "",
+  );
+});
