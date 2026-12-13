@@ -1,5 +1,34 @@
 # Eventora test report
 
+## Phase 4 events at c7b3b9d
+
+| Behaviour | Red | Green |
+| --- | --- | --- |
+| EVT1 creation and UTC conversion | aa03e31 | bc27da2 |
+| AUTH3 protected writes | 53e116e | 09f3e67 |
+| EVT1 strict inputs | 6f2f34a | 5fa3a7d |
+| EVT1 duplicate code and index | 6fdb981 | dc23294 |
+| EVT2 upcoming list | adf4fdb | 0d0504b |
+| EVT4 metadata edit and inventory preservation | 7d3bb3c | c92352f |
+| INV1 concurrent increments and validation | 542b31d | 84c6d45 |
+| EVT5 archive and history | 69def0e | 3fd4908 |
+| EVT4 and EVT5 confirmed booking protection | 82914d4 | 591c917 |
+
+Each Red run detected one failed case. Assertions within a case run sequentially until
+failure. Some missing mutation routes first failed on the expected customer 403.
+The isolated replica suite passed all nine cases after service extraction. Tests use
+signed fixture identities, seeded booking records and a direct concurrent seat decrement.
+No real booking endpoint or Atlas instance was involved.
+
+At the root, npm test passed 13 Jest tests across 4 suites and 1 Vitest test. The event
+suite is one Jest wrapper around nine native tests. Typecheck, lint, format:check and
+both production builds passed. The following command measured 100% lines, 93.48%
+branches and 100% functions for server/src/events only.
+
+```powershell
+node --import tsx --test --experimental-test-coverage "--test-coverage-include=server/src/events/*.ts" server/tests/events.integration.ts
+```
+
 ## Phase 3 authentication at 7675164
 
 The following Red and Green commits were recorded after running the relevant tests.

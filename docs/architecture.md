@@ -1,4 +1,23 @@
-# Proposed architecture
+# Architecture and design decisions
+
+## Phase 4 implementation
+
+The current server places auth and events directly under server/src. Event routes validate
+HTTP input and call service functions. The application mounts authentication before the
+event router. Only mutations require administrator privileges.
+
+MongoDB indexes the unique ObjectId automatically. The unique eventCode index covers
+archived documents too. The compound index on deletedAt, startsAt and _id aligns with
+the active-event filter, time range and deterministic order. No query benchmark was run.
+
+PUT sets validated metadata only. The separate seat operation increments the current count
+atomically with a safe-integer ceiling. Neither operation writes a stale inventory snapshot.
+Deletion and editing read the current event inside a transaction. Before archiving or changing
+the start time, the service checks bookings by ObjectId eventId and confirmed status in the
+same session. A future booking transaction must also write the same event document so
+concurrent changes conflict and can be retried. A booking insert alone would bypass that
+coordination. Archived events retain their IDs and codes. Booking history references the
+event, so editable descriptive fields are not historical snapshots.
 
 ## Structure and request flow
 

@@ -4,8 +4,8 @@ Eventora is a planned event ticket booking application for the Incubyte TDD kata
 Customers will discover upcoming events, book tickets and cancel eligible bookings.
 Administrators will manage events and inventory.
 
-**Phase 3 provides backend registration, login and authorization middleware.**
-The client displays an Eventora heading. Events, bookings and authentication screens are pending.
+**Phase 4 provides authentication and event management APIs.**
+The client displays an Eventora heading. Search, booking workflows and frontend screens are pending.
 
 ## Features and API
 
@@ -23,8 +23,49 @@ Invalid bodies return 400. Use a nonblank name of up to 100 characters, a valid 
 and a password of at least 8 characters and at most 72 UTF-8 bytes. Extra keys including
 role are rejected. Emails are trimmed and lowercased. Passwords are hashed with bcrypt cost 12.
 Use HTTPS outside local development. Treat tokens as secrets. HS256 tokens last one hour.
-Future protected routes will accept Authorization: Bearer <token> and check current database roles.
+Protected routes accept a bearer token in the Authorization header and check current database roles.
 The middleware tests use private test fixtures. No diagnostic route is exposed by the API.
+
+## Event API
+
+All requests require authentication. Use a MongoDB replica set for transactional edits and
+deletion. A standalone local server cannot execute these transactions.
+
+| Method and path | Role | Result |
+| --- | --- | --- |
+| POST /api/events | Admin | 201 with created event |
+| GET /api/events | Any authenticated user | 200 with upcoming events in ascending start and ID order, including sold-out events |
+| PUT /api/events/:id | Admin | 200 with updated event. Send all metadata fields and omit availableSeats |
+| DELETE /api/events/:id | Admin | 204 without body. Archives the event |
+| POST /api/events/:id/add-seats | Admin | 200 with updated event. Send `{"seats":50}` |
+
+Example creation body
+
+```json
+{
+  "eventCode": "JAZZ-01",
+  "name": "Jazz Night",
+  "venue": "Town Hall",
+  "category": "Music",
+  "startsAt": "2099-04-02T18:00:00+05:30",
+  "ticketPrice": 50000,
+  "availableSeats": 5
+}
+```
+
+Use the returned `_id` in paths. Text fields are trimmed and limited to 1–200 characters.
+Codes are uppercased. Provide a future ISO timestamp with Z or an offset. Responses use UTC.
+Prices are integer INR paise (50000 means INR 500). Prices and initial seats may be zero.
+Additions must be positive. Quantities and prices must fit JavaScript safe integers.
+Unknown body fields are rejected. Metadata edits cannot replace seat counts.
+
+Errors use an error string in a JSON object. Expect 400 for invalid input, 401 for failed
+authentication, 403 for insufficient privileges, 404 for missing or archived IDs and 409
+for duplicate codes, seat overflow or protected booking conflicts.
+
+Confirmed bookings block deletion and start-time changes. Other edits remain possible.
+Archival keeps the event document, booking references and code reservation. Cancelled
+bookings remain intact. Repeating a deletion returns 404. See [design](docs/architecture.md).
 
 ## Technology stack
 
@@ -124,6 +165,8 @@ OpenAI Codex reviewed the assessment, inspected the environment, compared requir
 drafted the design and checklist, and prepared the initial Git repository and documentation.
 In Phase 2 Codex configured both workspaces, wrote and ran tests, implemented startup and
 shutdown, and moved the driver lifecycle check to a child Node process after a Jest handshake failure.
+In Phase 4 Codex wrote event integration tests, implemented the event API and refactored
+database operations into a service. The inventory test simulates a booking decrement.
 In Phase 3 Codex wrote and ran authentication tests, implemented account creation, login,
 JWT checks and administrator provisioning, then consolidated the shared account creation logic.
 This work identified decisions to test later, including cancellation races and price changes.
