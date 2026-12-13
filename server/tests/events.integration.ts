@@ -50,3 +50,12 @@ after(async () => {
   await mongoose.disconnect();
   await replica?.stop();
 });
+
+test("create an event with normalized code and UTC start", async () => {
+  const { body } = await create().expect(201);
+  assert.match(body._id, /^[a-f0-9]{24}$/);
+  assert.equal(body.startsAt, "2099-04-02T12:30:00.000Z");
+  const saved = await events().findOne({ eventCode: "EV-01" });
+  assert.equal(saved?.availableSeats, 5);
+  assert.equal(saved?.ticketPrice, 50000);
+});
