@@ -33,11 +33,11 @@ export function authenticate(secret: string): RequestHandler {
 }
 export const requireAdmin: RequestHandler = (_req, res, next) => {
   if (!res.locals.user) {
-    res.sendStatus(401);
+    res.status(401).json({ error: "Unauthorized" });
     return;
   }
   if (res.locals.user.role !== "admin") {
-    res.sendStatus(403);
+    res.status(403).json({ error: "Forbidden" });
     return;
   }
   next();
