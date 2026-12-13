@@ -1,10 +1,11 @@
+import { randomBytes } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { MongoMemoryReplSet } from "mongodb-memory-server-core";
 import request from "supertest";
 import { createApp } from "../src/app";
 test("unknown routes return JSON without requiring a database", async () => {
-  await request(createApp())
+  await request(createApp(randomBytes(32).toString("hex")))
     .get("/missing")
     .expect(404, { error: "Not found" });
 });

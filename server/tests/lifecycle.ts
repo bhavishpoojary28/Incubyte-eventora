@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { start } from "../src/runtime";
@@ -7,7 +8,7 @@ async function verify() {
   assert(
     uri.startsWith("mongodb://127.0.0.1:") && uri.includes("/eventora_test?"),
   );
-  const runtime = await start(0, uri);
+  const runtime = await start(0, uri, randomBytes(32).toString("hex"));
   try {
     assert(runtime.server.listening);
     assert.equal(mongoose.connection.readyState, 1);

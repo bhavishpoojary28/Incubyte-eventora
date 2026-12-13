@@ -1,13 +1,17 @@
 import express, { type ErrorRequestHandler } from "express";
 import { authRouter } from "./auth/routes";
-export function createApp(secret?: string) {
+export function createApp(secret: string) {
   const app = express();
   app.use(express.json());
   app.use("/api/auth", authRouter(secret));
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });
   });
-  const errors: ErrorRequestHandler = (err, _req, res, _next) => {
+  const errors: ErrorRequestHandler = (err, _req, res, next) => {
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
     if (err.code === 11000) {
       res.status(409).json({ error: "Email already registered" });
       return;

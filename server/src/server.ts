@@ -2,7 +2,7 @@ import { readConfig } from "./config";
 import { start } from "./runtime";
 async function main() {
   const config = readConfig(process.env);
-  const runtime = await start(config.port, config.uri);
+  const runtime = await start(config.port, config.uri, config.jwtSecret);
   console.log("Eventora listening on port", config.port);
   let stopping = false;
   function shutdown() {

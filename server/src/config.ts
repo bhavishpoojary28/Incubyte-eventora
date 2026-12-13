@@ -1,5 +1,6 @@
 import { z } from "zod";
 const settings = z.object({
+  JWT_SECRET: z.string().trim().min(32),
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),
@@ -18,5 +19,5 @@ export function readConfig(env: NodeJS.ProcessEnv) {
     throw new Error("Invalid server configuration: " + fields.join(", "));
   }
   const { PORT: port, NODE_ENV: mode, MONGODB_URI: uri } = result.data;
-  return { port, mode, uri };
+  return { port, mode, uri, jwtSecret: result.data.JWT_SECRET };
 }

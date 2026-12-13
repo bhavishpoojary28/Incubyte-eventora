@@ -11,7 +11,7 @@ export const registration = credentials
   .strict();
 import { Router } from "express";
 import { register, signIn } from "./service";
-export function authRouter(secret?: string) {
+export function authRouter(secret: string) {
   const router = Router();
   router.post("/register", async (req, res) => {
     const data = registration.safeParse(req.body);
@@ -27,7 +27,7 @@ export function authRouter(secret?: string) {
       res.status(400).json({ error: "Invalid login" });
       return;
     }
-    if (!secret) throw new Error("Missing JWT configuration");
+
     const session = await signIn(data.data, secret);
     if (session) {
       res.json(session);
