@@ -10,5 +10,12 @@ export async function reserve(
     { $inc: { availableSeats: -tickets } },
   );
   if (!event) return null;
-  return Booking.create({ userId, eventId, tickets, bookedAt: new Date() });
+  return Booking.create({
+    unitPrice: event.ticketPrice,
+    totalPrice: event.ticketPrice * tickets,
+    userId,
+    eventId,
+    tickets,
+    bookedAt: new Date(),
+  });
 }
