@@ -18,4 +18,5 @@ const schema = new Schema(
   },
   { timestamps: true, versionKey: false },
 );
+schema.index({ deletedAt: 1, startsAt: 1, _id: 1 });
 export const Event = model("Event", schema);
