@@ -4,7 +4,7 @@ export const User = model(
   new Schema(
     {
       name: { type: String, required: true },
-      email: { type: String, required: true },
+      email: { unique: true, type: String, required: true },
       passwordHash: { type: String, required: true, select: false },
       role: {
         type: String,

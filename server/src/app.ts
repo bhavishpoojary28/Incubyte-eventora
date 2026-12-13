@@ -8,6 +8,10 @@ export function createApp(secret?: string) {
     res.status(404).json({ error: "Not found" });
   });
   const errors: ErrorRequestHandler = (err, _req, res, _next) => {
+    if (err.code === 11000) {
+      res.status(409).json({ error: "Email already registered" });
+      return;
+    }
     if (err.type === "entity.parse.failed") {
       res.status(400).json({ error: "Invalid JSON" });
       return;
