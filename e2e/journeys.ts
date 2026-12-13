@@ -75,7 +75,23 @@ export async function journeys(browser: Browser, base: string) {
     await click("Log out");
     await login("customer");
     await see("Midnight Jazz");
+    await page
+      .getByAltText("Audience cheering at a live music festival")
+      .evaluate(async (img) => {
+        await (img as HTMLImageElement).decode();
+      });
+    assert.equal(
+      await page
+        .getByRole("button", { name: "Search", exact: true })
+        .evaluate((el) => getComputedStyle(el).color),
+      "rgb(255, 255, 255)",
+    );
     await shot("discover");
+    await page.getByLabel("City", { exact: true }).selectOption("Pune");
+    await page.getByText("Sunset Trail").waitFor({ state: "hidden" });
+    await see("Midnight Jazz");
+    await click("Clear filters");
+    await see("Sunset Trail");
     await fill("Event name", "Jazz");
     await page.getByText("More filters", { exact: true }).click();
     await fill("Category", "Music");

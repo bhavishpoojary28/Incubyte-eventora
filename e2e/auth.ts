@@ -24,6 +24,7 @@ async function check() {
       process.env.EVENTORA_API_PORT = String(address.port);
       const site = await createServer({
         root: resolve("client"),
+        cacheDir: resolve("client/node_modules/.vite-browser-tests"),
         server: { host: "127.0.0.1", port: 0 },
       });
       try {

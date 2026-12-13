@@ -77,7 +77,7 @@ input {
   outline: none;
 }
 input::placeholder {
-  color: #767e95;
+  color: #646d84;
 }
 button,
 a {
@@ -276,7 +276,7 @@ a:hover {
   color: #555c73;
   cursor: default;
 }
-.workspace header button,
+.workspace header .wrap:not(.discovery) button,
 .workspace .quiet {
   color: #4135bd;
   background: #efedff;
