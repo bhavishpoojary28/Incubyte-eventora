@@ -293,3 +293,13 @@ test("search requires authentication and orders active upcoming events by time a
   await matches({}, ["A", "D", "B", "C"]);
   await search().set("Authorization", admin).expect(200);
 });
+
+test("match literal case insensitive event name fragments", async () => {
+  await seedSearch();
+  await matches({ name: "  jAzZ " }, ["A", "D", "B"]);
+  await matches({ name: "[live]" }, ["D", "B"]);
+  await matches({ name: ".*" }, []);
+  await matches({ name: "absent" }, []);
+  for (const name of [" ", "a".repeat(201), "a\u0000b", ["Jazz", "Drama"]])
+    await search({ name }).expect(400);
+});
