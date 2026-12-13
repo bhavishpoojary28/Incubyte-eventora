@@ -133,3 +133,23 @@ test("snapshot unit price and total in paise across later price changes", async 
   assert.equal(saved?.unitPrice, 49950);
   assert.equal(saved?.totalPrice, 99900);
 });
+
+test("limit twelve concurrent requests to the five seats available", async () => {
+  const id = await seed();
+  const replies = await Promise.all(
+    Array.from({ length: 12 }, () => book(id, { tickets: 1 })),
+  );
+  const accepted = replies.filter((r) => r.status === 201);
+  assert.equal(accepted.length, 5, "oversold inventory");
+  assert.equal(replies.filter((r) => r.status === 409).length, 7);
+  const records = await bookings().find({ eventId: id }).toArray();
+  assert.deepEqual(
+    records.map((b) => b._id.toString()).sort(),
+    accepted.map((r) => r.body._id).sort(),
+  );
+  assert.equal(
+    records.reduce((n, b) => n + b.tickets, 0),
+    5,
+  );
+  assert.equal((await events().findOne({ _id: id }))?.availableSeats, 0);
+});
