@@ -277,3 +277,26 @@ test("combine filters, convert local dates and rupees and clear results", async 
   click("Clear filters");
   await screen.findByText("Midnight Jazz");
 });
+
+test("review quantity and confirm checkout once with server totals", async () => {
+  const mock = await signInAs();
+  click("Book");
+  enter("Tickets", "5");
+  click("Review booking");
+  expect(screen.getByRole("alert").textContent).toContain("4");
+  enter("Tickets", "2");
+  click("Review booking");
+  expect(screen.getByText(/999.00/)).toBeTruthy();
+  mock.mockResolvedValueOnce(
+    reply({ _id: "order1", totalPrice: 99900, tickets: 2 }, 201),
+  );
+  click("Confirm booking");
+  await screen.findByText("Booking confirmed");
+  expect(
+    mock.mock.calls.some(
+      ([url, opts]) =>
+        url === "/api/events/abc/book" && opts.body === '{"tickets":2}',
+    ),
+  ).toBe(true);
+  click("Done");
+});
