@@ -1,3 +1,4 @@
+import { changeEvent } from "./service";
 import { addition } from "./validation";
 import { creation } from "./validation";
 import { requireAdmin } from "../auth/middleware";
@@ -36,11 +37,10 @@ events.put("/:id", requireAdmin, async (req, res) => {
     res.status(400).json({ error: "Invalid event" });
     return;
   }
-  const saved = await Event.findOneAndUpdate(
-    { _id: req.params.id, deletedAt: null },
-    { $set: data.data },
-    { returnDocument: "after" },
-  );
+  const saved = await changeEvent(req.params.id, {
+    kind: "update",
+    fields: data.data,
+  });
   if (!saved) {
     res.status(404).json({ error: "Event not found" });
     return;
@@ -74,10 +74,7 @@ events.post("/:id/add-seats", requireAdmin, async (req, res) => {
   res.json(saved);
 });
 events.delete("/:id", requireAdmin, async (req, res) => {
-  const saved = await Event.findOneAndUpdate(
-    { _id: req.params.id, deletedAt: null },
-    { $set: { deletedAt: new Date() } },
-  );
+  const saved = await changeEvent(req.params.id, { kind: "archive" });
   if (!saved) {
     res.status(404).json({ error: "Event not found" });
     return;

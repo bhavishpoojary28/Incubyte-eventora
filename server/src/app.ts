@@ -1,3 +1,4 @@
+import { BookingConflict } from "./events/service";
 import { authenticate } from "./auth/middleware";
 import { events } from "./events/routes";
 import express, { type ErrorRequestHandler } from "express";
@@ -15,14 +16,16 @@ export function createApp(secret: string) {
       next(err);
       return;
     }
+    if (err instanceof BookingConflict) {
+      res.status(409).json({ error: "Event has confirmed bookings" });
+      return;
+    }
     if (err.code === 11000) {
-      res
-        .status(409)
-        .json({
-          error: err.keyPattern?.eventCode
-            ? "Event code already registered"
-            : "Email already registered",
-        });
+      res.status(409).json({
+        error: err.keyPattern?.eventCode
+          ? "Event code already registered"
+          : "Email already registered",
+      });
       return;
     }
     if (err.type === "entity.parse.failed") {
