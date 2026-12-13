@@ -253,3 +253,27 @@ test("display upcoming events and disable sold out and started tickets", async (
   ).toBe(true);
   expect(screen.queryByText("Manage events")).toBeNull();
 });
+
+test("combine filters, convert local dates and rupees and clear results", async () => {
+  const mock = await signInAs();
+  enter("Event name", "Jazz");
+  enter("Venue", "Hall");
+  enter("Category", "Music");
+  enter("From", "2098-01-01");
+  enter("Min price (INR)", "15.50");
+  enter("Max price (INR)", "10");
+  click("Search");
+  expect(screen.getByRole("alert").textContent).toContain("Minimum");
+  enter("Max price (INR)", "50");
+  mock.mockResolvedValueOnce(reply([]));
+  click("Search");
+  await screen.findByText("No events found.");
+  const q = new URLSearchParams(mock.mock.calls.at(-1)?.[0].split("?")[1]);
+  expect(q.get("minPrice")).toBe("1550");
+  expect(q.get("startDate")).toBe(
+    new Date("2098-01-01T00:00:00").toISOString(),
+  );
+  expect(q.get("venue")).toBe("Hall");
+  click("Clear filters");
+  await screen.findByText("Midnight Jazz");
+});
