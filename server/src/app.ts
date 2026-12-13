@@ -1,5 +1,5 @@
 import { bookings } from "./bookings/routes";
-import { TotalOverflow } from "./bookings/service";
+import { CancellationUnavailable, TotalOverflow } from "./bookings/service";
 import { BookingConflict } from "./events/service";
 import { authenticate } from "./auth/middleware";
 import { events } from "./events/routes";
@@ -17,6 +17,10 @@ export function createApp(secret: string) {
   const errors: ErrorRequestHandler = (err, _req, res, next) => {
     if (res.headersSent) {
       next(err);
+      return;
+    }
+    if (err instanceof CancellationUnavailable) {
+      res.status(409).json({ error: "Cancellation unavailable" });
       return;
     }
     if (err instanceof TotalOverflow) {

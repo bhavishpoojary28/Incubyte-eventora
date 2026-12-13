@@ -51,20 +51,24 @@ export function historyFor(userId: string) {
 }
 export async function cancelFor(id: string, userId: string) {
   return mongoose.connection.transaction(async (session) => {
+    const cancelledAt = new Date();
     const booking = await Booking.findOneAndUpdate(
       { _id: id, userId, status: "confirmed" },
-      { $set: { status: "cancelled", cancelledAt: new Date() } },
+      { $set: { status: "cancelled", cancelledAt } },
       { returnDocument: "after", session },
     );
     if (!booking)
       return (await Booking.exists({ _id: id, userId }).session(session))
         ? ("already-cancelled" as const)
         : null;
-    await Event.updateOne(
-      { _id: booking.eventId },
+    const restored = await Event.updateOne(
+      { _id: booking.eventId, deletedAt: null, startsAt: { $gt: cancelledAt } },
       { $inc: { availableSeats: booking.tickets } },
       { session },
     );
+    if (!restored.matchedCount) throw new CancellationUnavailable();
     return booking;
   });
 }
+
+export class CancellationUnavailable extends Error {}
