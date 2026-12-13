@@ -355,3 +355,20 @@ test("create events as an administrator with integer prices and local times", as
     ).ticketPrice,
   ).toBe(9999);
 });
+
+test("edit details without sending stale seat inventory", async () => {
+  const mock = await signInAs("admin");
+  fireEvent.click(screen.getByRole("link", { name: "Manage events" }));
+  await screen.findByRole("button", { name: "Edit" });
+  click("Edit");
+  expect(screen.queryByLabelText("Initial seats")).toBeNull();
+  enter("Event name", "New title");
+  click("Save changes");
+  await screen.findByText("Event updated.");
+  const changes = JSON.parse(
+    mock.mock.calls.find(([, o]) => o.method === "PUT")![1].body,
+  );
+  expect(changes.name).toBe("New title");
+  expect(changes.availableSeats).toBeUndefined();
+  expect(changes.startsAt).toBe(gig.startsAt.replace("Z", ".000Z"));
+});
