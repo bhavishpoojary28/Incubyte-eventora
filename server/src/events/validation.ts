@@ -13,3 +13,4 @@ export const details = z.strictObject({
   ticketPrice: quantity,
 });
 export const creation = details.extend({ availableSeats: quantity });
+export const addition = z.strictObject({ seats: z.int().positive() });
