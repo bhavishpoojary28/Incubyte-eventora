@@ -309,3 +309,10 @@ test("filter by literal venue fragments", async () => {
   await matches({ venue: "  tOwN " }, ["D", "B", "C"]);
   await matches({ venue: "Hall|Studio" }, []);
 });
+
+test("filter by exact case insensitive category", async () => {
+  await seedSearch();
+  await matches({ category: " MuSiC " }, ["D", "B"]);
+  await matches({ category: "mus" }, []);
+  await matches({ category: "Music.*" }, []);
+});
