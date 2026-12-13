@@ -1,3 +1,7 @@
+import express from "express";
+const probe = express();
+probe.get("/private", (_req, res) => res.json({ id: res.locals.user?.id }));
+probe.get("/admin", (_req, res) => res.sendStatus(204));
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
@@ -98,4 +102,32 @@ test("issue a one hour signed token on valid login", async () => {
   assert.equal(claims.sub, (await users().findOne({ email }))!._id.toString());
   assert.equal(claims.exp! - claims.iat!, 3600);
   assert.deepEqual(Object.keys(claims).sort(), ["exp", "iat", "sub"]);
+});
+
+test("require valid unexpired bearer identity", async () => {
+  await register().expect(201);
+  const {
+    body: { token },
+  } = await login().expect(200);
+  const sub = (await users().findOne({ email }))!._id.toString();
+  await request(probe).get("/private").expect(401);
+  for (const invalid of [
+    "malformed",
+    jwt.sign({ sub }, randomBytes(32), { expiresIn: "1h" }),
+    jwt.sign({ sub }, secret, { expiresIn: -1 }),
+    jwt.sign({ sub }, secret),
+  ])
+    await request(probe)
+      .get("/private")
+      .set("Authorization", "Bearer " + invalid)
+      .expect(401);
+  await request(probe)
+    .get("/private")
+    .set("Authorization", "Bearer " + token)
+    .expect(200, { id: sub });
+  await users().deleteOne({ email });
+  await request(probe)
+    .get("/private")
+    .set("Authorization", "Bearer " + token)
+    .expect(401);
 });
