@@ -154,8 +154,9 @@ test("limit twelve concurrent requests to the five seats available", async () =>
   assert.equal((await events().findOne({ _id: id }))?.availableSeats, 0);
 });
 
-test("refuse started events including the exact start boundary", async () => {
+test("refuse started events including the exact start boundary", async (t) => {
   const now = Date.now();
+  t.mock.timers.enable({ apis: ["Date"], now });
   for (const offset of [-1000, 0]) {
     await events().deleteMany({});
     const id = await seed({ startsAt: new Date(now + offset) });
@@ -187,4 +188,58 @@ test("abort if total price exceeds the safe integer range", async () => {
   const id = await seed({ ticketPrice: Number.MAX_SAFE_INTEGER });
   await book(id).expect(409, { error: "Booking total exceeds safe limit" });
   await unchanged(id);
+});
+test("reject excess and sold out requests but allow an exact free booking", async () => {
+  const id = await seed({ ticketPrice: 0 });
+  await book(id, { tickets: 6 }).expect(409, { error: "Insufficient seats" });
+  await unchanged(id);
+  const { body } = await book(id, { tickets: 5 }).expect(201);
+  assert.equal(body.totalPrice, 0);
+  await book(id, { tickets: 1 }).expect(409, { error: "Insufficient seats" });
+  assert.equal(await bookings().countDocuments(), 1);
+  assert.equal((await events().findOne({ _id: id }))?.availableSeats, 0);
+});
+test("reject missing, malformed and archived identifiers", async () => {
+  const id = await seed({ deletedAt: new Date() });
+  await book(id).expect(404);
+  await book(new Types.ObjectId()).expect(404);
+  await api
+    .post(url + "/bad/book")
+    .set("Authorization", customer)
+    .send({ tickets: 1 })
+    .expect(400);
+  await unchanged(id);
+});
+test("concurrent two-ticket orders never split an order", async () => {
+  const id = await seed();
+  const results = await Promise.all(Array.from({ length: 6 }, () => book(id)));
+  assert.deepEqual(
+    results.map((r) => r.status).sort(),
+    [201, 201, 409, 409, 409, 409],
+  );
+  const records = await bookings().find({ eventId: id }).toArray();
+  assert.deepEqual(
+    records.map((b) => b.tickets),
+    [2, 2],
+  );
+  assert.equal((await events().findOne({ _id: id }))?.availableSeats, 1);
+});
+test("booking and archival cannot both commit", async () => {
+  const id = await seed();
+  const [order, remove] = await Promise.all([
+    book(id),
+    api.delete(url + "/" + id).set("Authorization", admin),
+  ]);
+  const stored = await events().findOne({ _id: id });
+  if (order.status === 201) {
+    assert.equal(remove.status, 409);
+    assert.equal(stored?.deletedAt, null);
+    assert.equal(stored?.availableSeats, 3);
+    assert.equal(await bookings().countDocuments({ eventId: id }), 1);
+  } else {
+    assert.equal(order.status, 404);
+    assert.equal(remove.status, 204);
+    assert(stored?.deletedAt);
+    await unchanged(id);
+  }
 });
