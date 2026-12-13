@@ -303,3 +303,9 @@ test("match literal case insensitive event name fragments", async () => {
   for (const name of [" ", "a".repeat(201), "a\u0000b", ["Jazz", "Drama"]])
     await search({ name }).expect(400);
 });
+
+test("filter by literal venue fragments", async () => {
+  await seedSearch();
+  await matches({ venue: "  tOwN " }, ["D", "B", "C"]);
+  await matches({ venue: "Hall|Studio" }, []);
+});
