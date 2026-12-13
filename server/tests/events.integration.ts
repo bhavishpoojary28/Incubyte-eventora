@@ -333,3 +333,24 @@ test("apply inclusive integer paise bounds and reject invalid ranges", async () 
   ])
     await search(query).expect(400, { error: "Invalid search filters" });
 });
+
+test("bound future starts by inclusive UTC days or explicit instants", async () => {
+  await seedSearch();
+  await matches({ startDate: late }, ["B", "C"]);
+  await matches({ endDate: early }, ["A", "D"]);
+  await matches({ startDate: "2099-01-01", endDate: "2099-01-01" }, ["B", "C"]);
+  await matches({ startDate: early, endDate: "2099-01-01T05:30:00+05:30" }, [
+    "A",
+    "D",
+    "B",
+    "C",
+  ]);
+  await matches({ startDate: "1999-01-01", endDate: "2000-01-01" }, []);
+  for (const query of [
+    { startDate: late, endDate: early },
+    { startDate: "2099-02-30" },
+    { endDate: "yesterday" },
+    { startDate: "2099-01-01T10:00:00" },
+  ])
+    await search(query).expect(400);
+});
