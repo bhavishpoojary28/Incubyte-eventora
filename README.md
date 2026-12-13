@@ -200,6 +200,7 @@ No running development services or private environment files are needed for this
 Open /register to create a customer and /login to sign in. An empty database has no events.
 On a dedicated development database, provision an administrator using the instructions above.
 In Manage events (/admin), create a future event with a price in rupees and two seats.
+New event offers six editable templates. The category selects an original SVG poster automatically. Change the event code before reusing a published template.
 Sign in as a customer in a separate tab. In Discover (/account), search by venue and book both seats.
 Check the receipt and sold-out state, then cancel from My bookings (/bookings).
 The cancelled entry remains visible. Return to Discover to check both seats are available again.

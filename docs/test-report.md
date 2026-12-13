@@ -1,5 +1,9 @@
 # Eventora test report
 
+## Illustrated event templates
+
+At 91dfdef all 21 component tests passed. An isolated Chrome run timed out waiting for an updated venue. The repeat passed at 1440 and 390 with additional failure diagnostics and no application changes. Authentication passed at all four widths. The screenshots use isolated fixtures. Six fictional listings were separately added to development Atlas by explicit request.
+
 ## Atlas connectivity follow-up
 
 A separate read-only connection using the server configuration returned ping ok 1 and confirmed a replica set. Automatic collection and index creation were disabled. No live write permissions were tested. The Windows adapter lookup now uses .NET network interfaces after two timeouts loading networking cmdlets. All three isolated DNS tests, server type checking and lint passed after the change.
