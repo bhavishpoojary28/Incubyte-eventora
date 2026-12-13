@@ -8,6 +8,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "typescript": "~5.9.3",
     "vite": "^7",
     "@vitejs/plugin-react": "^5",
     "vitest": "^4",
