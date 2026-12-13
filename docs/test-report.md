@@ -1,5 +1,34 @@
 # Eventora test report
 
+## Phase 7 history and cancellation at e928289
+
+| Behaviour | Red | Green |
+| --- | --- | --- |
+| Authenticated history isolation and order | 7d79450 | c58d5b5 |
+| Event metadata with price snapshots | efe8365 | 7997f12 |
+| Owner cancellation, exact restoration and retained history | 0a5bbff | 18ef86e |
+| Concurrent and repeated requests | ecf84df | 6722230 |
+| Database rejection rollback | 66ee947 | 8339e72 |
+| Start boundary | fbd1058 | 00e214b |
+| Inventory overflow | 0302050 | bf04e2b |
+
+Each Red run showed one failed case. The initial history and cancellation failures
+were missing route responses. The race exposed multiple cancellation winners. After
+the fix, ten simultaneous HTTP requests for one two-ticket booking produced one 200
+and nine 409 responses. A further retry returned 409. Five seats remained and the
+winning timestamp was preserved.
+
+On MongoDB 8.0.12, an isolated events collection validator rejected restoration from
+three seats to five. Red left the order cancelled. Green returned 500 with the booking
+confirmed, cancelledAt null and three seats left. Removing the validator allowed retry.
+Only the cutoff test fixed the clock, checking 1 ms before, exactly at and after start.
+History retained 12345 paise per ticket and 24690 total after repricing to 90000.
+
+All 18 native booking tests passed after refactoring. npm test passed 14 Jest tests
+across five suites including the booking wrapper, plus one Vitest test. Type checking,
+lint, format checks and both builds passed. Native booking coverage measured 98.75%
+lines, 94.68% branches and 100% functions using the Phase 6 coverage command below.
+
 ## Phase 6 ticket booking at 5efb0f2
 
 | Behaviour | Red | Green |

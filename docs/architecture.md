@@ -1,5 +1,24 @@
 # Architecture and design decisions
 
+## Phase 7 personal history and cancellation
+
+Authentication supplies the user ID. History filters by this ID and sorts by bookedAt
+and _id descending. The compound index follows this equality and sort order. It adds
+write and storage cost. The event virtual populates current display fields, including
+archived events, while preserving eventId and the price snapshots on the booking.
+
+In one MongoDB session, findOneAndUpdate matches the booking ID, authenticated owner
+and confirmed status. Only a successful transition can restore seats. On a miss, a
+lookup scoped to that same owner distinguishes an already-cancelled order from an
+unknown one without disclosing another account's bookings.
+
+Each transaction attempt uses one server timestamp for cancelledAt and the strict
+startsAt comparison. The event increment requires a live event and enough numeric
+headroom for the stored ticket count. A failed match throws to abort the status change.
+Concurrent retries re-evaluate the confirmed predicate. If an administrator increases
+inventory to the safe integer ceiling, cancellation must wait until capacity permits
+the full increment. Neither the caller's role nor a submitted quantity overrides these checks.
+
 ## Phase 6 ticket reservation
 
 The event router authenticates the caller and validates the event ID. The booking
@@ -15,7 +34,7 @@ total or failed insert throws, aborting the transaction. The controller returns 
 after commit. Mongoose can retry transient transaction conflicts, so the callback
 performs no external side effects. A new HTTP request is still a separate purchase.
 The booking index on eventId and status supports confirmed-booking checks on event
-changes. Cancellation and cancelledAt remain planned.
+changes. Phase 7 adds cancelledAt on cancellation.
 
 ## Phase 5 search and index evaluation
 

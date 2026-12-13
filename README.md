@@ -4,8 +4,8 @@ Eventora is a planned event ticket booking application for the Incubyte TDD kata
 Customers will discover upcoming events, book tickets and cancel eligible bookings.
 Administrators will manage events and inventory.
 
-**Phase 6 provides authentication, event management, search and ticket booking APIs.**
-The client displays an Eventora heading. Booking history, cancellation and frontend screens are pending.
+**Phase 7 implements all eleven required API endpoints.**
+The client displays an Eventora heading. Customer and admin screens are pending.
 
 ## Features and API
 
@@ -102,6 +102,25 @@ Invalid bodies or IDs return 400, missing authentication returns 401, and missin
 archived events return 404. A started event, insufficient inventory or unsafe total
 returns 409. A failed insert aborts the seat decrement. Use a replica set for booking.
 Each POST is a separate order. Avoid blindly retrying a request after losing the response.
+
+## Personal bookings
+
+Both endpoints require a bearer token. Customers and administrators have the same ownership rules.
+
+| Endpoint | Behaviour |
+| --- | --- |
+| GET /api/bookings/me | 200 with the caller's confirmed and cancelled bookings, newest first. Returns [] when empty |
+| POST /api/bookings/:id/cancel | Use the booking _id and no request body. Returns 200 with the cancelled booking and cancelledAt |
+
+History includes the original unitPrice and totalPrice in paise and the current event
+name, venue, category, code and start time under event. Archived events remain linked.
+History ignores client-supplied user IDs. Cancellation always uses the stored ticket count.
+At or after the event start, cancellation is unavailable.
+
+Missing or invalid authentication returns 401. Malformed booking IDs return 400.
+Missing and other users' bookings share the same 404 response. Repeated cancellations,
+unavailable events and inventory overflow return 409. A database write failure returns
+500 and aborts the transaction. No money is transferred.
 
 ## Technology stack
 
@@ -202,6 +221,8 @@ OpenAI Codex reviewed the assessment, inspected the environment, compared requir
 drafted the design and checklist, and prepared the initial Git repository and documentation.
 In Phase 2 Codex configured both workspaces, wrote and ran tests, implemented startup and
 shutdown, and moved the driver lifecycle check to a child Node process after a Jest handshake failure.
+In Phase 7 Codex implemented history and cancellation, tested ownership and concurrent
+requests, and forced MongoDB to reject a seat update to verify cancellation rollback.
 In Phase 6 Codex implemented booking, tested simultaneous HTTP requests and forced MongoDB
 insert rejection on an isolated replica set to verify rollback.
 In Phase 5 Codex added and tested search filters and compared MongoDB execution plans
@@ -210,7 +231,6 @@ In Phase 4 Codex wrote event integration tests, implemented the event API and re
 database operations into a service. The inventory test simulates a booking decrement.
 In Phase 3 Codex wrote and ran authentication tests, implemented account creation, login,
 JWT checks and administrator provisioning, then consolidated the shared account creation logic.
-This work identified decisions to test later, including cancellation races and price changes.
 
 The author's personal reflection is pending. The root `prompts/` directory is reserved for
 complete original histories or public share links. No conversation evidence has been added yet.

@@ -31,7 +31,9 @@ is in server/src/events and server/tests/events.integration.ts. Phase 5 adds EVT
 authentication in the same files. See the [Red and Green commit pairs](test-report.md).
 Phase 6 implements BK1, BK2 and authentication for booking in server/src/bookings.
 See server/tests/booking.integration.ts for transaction and inventory evidence.
-BK3, BK4 and the cancellation portion of M4 remain pending.
+Phase 7 implements BK3 and BK4 in server/src/bookings. The two-identity history,
+price snapshot, owner, cutoff, contention and rollback tests are in
+server/tests/booking.integration.ts. See [Phase 7 evidence](test-report.md).
 
 - [ ] DB1 (A p. 1) Run the REST API against persistent storage and verify records survive restart.
 - [ ] UI1 (A p. 2) React SPA using HTML5, CSS3 and Tailwind. Review responsive layouts, visual quality and usability.
@@ -45,7 +47,7 @@ BK3, BK4 and the cancellation portion of M4 remain pending.
 - [x] M1 Strict TypeScript, dependencies, lockfile, lint, formatting and builds for both packages. See root tsconfig.json, package-lock.json, commits 2cc8879 and 1f54a8d and [Phase 2 checks](test-report.md).
 - [x] M2 Verified normalised unique emails, bcrypt hashes, safe responses, JWT expiry, Zod validation, blocked role injection and separate admin provisioning. See server/src/auth, server/tests/auth.integration.ts and [Phase 3 results](test-report.md). AUTH1 and AUTH2 pass. AUTH3 has middleware evidence only until protected routes exist.
 - [ ] M3 Verify database code uniqueness, UTC dates, integer minor units, unit price snapshots and combined search boundaries.
-- [ ] M4 Run isolated replica-set tests for last-seat contention, failed booking rollback, cancellation rollback and concurrent cancellation. Never target shared development or production data.
+- [x] M4 Isolated replica-set tests cover last-seat contention, failed booking rollback, cancellation rollback and concurrent cancellation. See server/tests/booking.integration.ts and Phase 6–7 test results.
 - [ ] M5 Test logout, protected navigation, confirmations, loading, errors, empty states, accessibility and mobile through desktop layouts.
 - [ ] M6 Run independent backend, component and end-to-end tests. Record commands, actual results and coverage. Verify separate Red, Green and meaningful refactor commits.
 
