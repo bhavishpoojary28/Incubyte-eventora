@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { randomBytes } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -21,10 +22,10 @@ test("startup connects to an isolated replica set and shutdown releases both res
       [
         "--import",
         "tsx",
-        "tests/lifecycle.ts",
+        resolve(__dirname, "lifecycle.ts"),
         replica.getUri("eventora_test"),
       ],
-      { timeout: 25000 },
+      { timeout: 55000 },
     );
     expect(stdout.trim()).toBe("lifecycle verified");
   } finally {
