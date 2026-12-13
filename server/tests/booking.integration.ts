@@ -153,3 +153,13 @@ test("limit twelve concurrent requests to the five seats available", async () =>
   );
   assert.equal((await events().findOne({ _id: id }))?.availableSeats, 0);
 });
+
+test("refuse started events including the exact start boundary", async () => {
+  const now = Date.now();
+  for (const offset of [-1000, 0]) {
+    await events().deleteMany({});
+    const id = await seed({ startsAt: new Date(now + offset) });
+    await book(id).expect(409, { error: "Event already started" });
+    await unchanged(id);
+  }
+});
