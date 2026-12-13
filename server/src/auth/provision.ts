@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
-import bcrypt from "bcrypt";
-import { registration } from "./routes";
-import { User } from "./user";
+import { createAccount } from "./service";
+import { registration } from "./validation";
+
 async function provision() {
   const { MONGODB_URI, ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
   delete process.env.ADMIN_PASSWORD;
@@ -13,13 +13,7 @@ async function provision() {
   if (!MONGODB_URI) throw new Error();
   try {
     await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
-    await User.init();
-    await User.create({
-      name: input.name,
-      email: input.email,
-      role: "admin",
-      passwordHash: await bcrypt.hash(input.password, 12),
-    });
+    await createAccount(input, "admin");
     console.log("Administrator created");
   } finally {
     await mongoose.disconnect();

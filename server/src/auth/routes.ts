@@ -1,14 +1,4 @@
-import { z } from "zod";
-export const credentials = z.object({
-  email: z.string().trim().toLowerCase().email(),
-  password: z
-    .string()
-    .min(8)
-    .refine((p) => Buffer.byteLength(p) <= 72),
-});
-export const registration = credentials
-  .extend({ name: z.string().trim().min(1).max(100) })
-  .strict();
+import { registration, credentials } from "./validation";
 import { Router } from "express";
 import { register, signIn } from "./service";
 export function authRouter(secret: string) {
