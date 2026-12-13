@@ -192,3 +192,19 @@ test("handle offline and malformed login responses without exposing raw errors",
   await screen.findByText("Invalid server response. Please sign in again.");
   expect(location.pathname).toBe("/login");
 });
+
+test("abort submitted credentials when leaving the form", async () => {
+  let signal: AbortSignal | undefined;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((_url, init) => {
+      signal = init.signal;
+      return new Promise(() => {});
+    }),
+  );
+  open();
+  fill();
+  click("Sign in");
+  cleanup();
+  expect(signal?.aborted).toBe(true);
+});
