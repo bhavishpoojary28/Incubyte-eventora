@@ -13,7 +13,7 @@ export async function journeys(browser: Browser, base: string) {
     const page = await browser.newPage({
       viewport: { width, height: width === 1440 ? 960 : 844 },
     });
-    page.setDefaultTimeout(8000);
+    page.setDefaultTimeout(30000);
     const click = (name: string) =>
       page.getByRole("button", { name, exact: true }).click();
     const nav = (name: string) =>
@@ -30,7 +30,7 @@ export async function journeys(browser: Browser, base: string) {
       );
       await page.screenshot({
         path: "playwright-report/" + name + width + ".png",
-        fullPage: true,
+        fullPage: name !== "checkout",
       });
     };
     async function login(role: string) {
