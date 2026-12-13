@@ -243,8 +243,8 @@ test("display upcoming events and disable sold out and started tickets", async (
     { ...gig, _id: "b", name: "Full", availableSeats: 0 },
     { ...gig, _id: "c", name: "Past", startsAt: "2001-01-01" },
   ]);
-  expect(mock.mock.calls[1][0]).toBe("/api/events");
-  expect(mock.mock.calls[1][1].headers.Authorization).toMatch(/^Bearer /);
+  expect(mock.mock.calls[1]![0]).toBe("/api/events");
+  expect(mock.mock.calls[1]![1].headers.Authorization).toMatch(/^Bearer /);
   expect(
     screen.getByRole("button", { name: "Sold out" }).hasAttribute("disabled"),
   ).toBe(true);

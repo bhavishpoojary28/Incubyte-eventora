@@ -1,9 +1,10 @@
+import { Cover } from "./Cover";
 import { Manage, AdminActions } from "./Manage";
 import { History } from "./History";
 import { Checkout } from "./Modal";
 import { Filters } from "./Filters";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { NavLink as Link, useLocation } from "react-router-dom";
 import { Brand } from "./ui";
 import { client, money, dateLabel, type Listing } from "./events";
 type Props = {
@@ -96,7 +97,7 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
                   const started = Date.parse(item.startsAt) <= now;
                   return (
                     <article key={item._id}>
-                      <div className="cover">{item.category}</div>
+                      <Cover category={item.category} />
                       <div className="info">
                         <time dateTime={item.startsAt}>
                           {dateLabel(item.startsAt)}
