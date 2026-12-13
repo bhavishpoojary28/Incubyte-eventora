@@ -102,7 +102,8 @@ test("issue a one hour signed token on valid login", async () => {
     email: user.email,
     password: user.password,
   }).expect(200);
-  assert.deepEqual(Object.keys(body), ["token"]);
+  assert.equal(body.role, "customer", "missing navigation role");
+  assert.deepEqual(Object.keys(body).sort(), ["role", "token"]);
   const claims = jwt.verify(body.token, secret) as jwt.JwtPayload;
   assert.equal(claims.sub, (await users().findOne({ email }))!._id.toString());
   assert.equal(claims.exp! - claims.iat!, 3600);
