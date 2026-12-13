@@ -93,3 +93,18 @@ test("show progress and recover from rejected credentials", async () => {
     }),
   );
 });
+
+test("open protected account after login and clear session on logout", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply({ token: token() })));
+  open();
+  fill();
+  click("Sign in");
+  await screen.findByRole("heading", { name: "Your account" });
+  expect(location.pathname).toBe("/account");
+  expect(localStorage.length + sessionStorage.length).toBe(0);
+  click("Log out");
+  expect(
+    await screen.findByRole("heading", { name: "Welcome back" }),
+  ).toBeTruthy();
+  expect(location.pathname).toBe("/login");
+});
