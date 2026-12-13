@@ -141,3 +141,25 @@ test("register with name and handle duplicates before returning to login", async
     "",
   );
 });
+
+test("expire a signed in session and reject stale login responses", async () => {
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(reply({ token: token(-1) }))
+    .mockResolvedValueOnce(reply({ token: token(30) }));
+  vi.stubGlobal("fetch", fetcher);
+  open();
+  fill();
+  click("Sign in");
+  await screen.findByText("Your session expired. Please sign in again.");
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+  await act(async () => {
+    click("Sign in");
+  });
+  expect(location.pathname).toBe("/account");
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(31000);
+  });
+  expect(location.pathname).toBe("/login");
+  expect(screen.getByRole("status").textContent).toContain("expired");
+});
