@@ -8,7 +8,7 @@ state cannot grant privileges. Separate route keys prevent customer filters leak
 
 Dashboard.tsx loads upcoming events via events.ts. A changed search cancels the old request
 so a late response cannot overwrite newer results. Filters.tsx converts local dates to UTC
-bounds and INR to integer paise. Cover.tsx supplies original decorative artwork.
+bounds and INR to integer paise. Cover.tsx supplies local category photography with a CSS fallback.
 Modal.tsx uses a dialog to review quantity and total. Confirmation sends only the ticket
 count. The server calculates the charge snapshot in the reservation transaction. No card
 data or payment service is involved. History.tsx handles cancellation. Manage.tsx separates
@@ -36,7 +36,7 @@ The browser reads exp to schedule the login redirect and checks on focus. Only E
 verifies the signature and current permissions. The API client sends the bearer token and clears the session on a protected API 401. A login 401 means incorrect credentials.
 
 The UI uses Tailwind utilities and CSS theme tokens, a white form surface, navy typography,
-indigo actions and decorative ticket art. At 820px and below only the form is shown.
+indigo actions and concert photography. At 820px and below only the form is shown.
 Fields use visible labels, linked validation errors, native controls and visible focus states.
 
 ## Phase 7 personal history and cancellation

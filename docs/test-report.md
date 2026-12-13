@@ -1,5 +1,16 @@
 # Eventora test report
 
+## Photography and discovery refresh
+
+24 client tests passed including 4a7c037 / ce71d04 for combined navigation,
+012806b / 0220de3 for unavailable images and e9a5fcc / 5d74669 for opt-in drafts.
+Type checking, lint, formatting and both builds passed when run separately.
+An initial Vite cache error and resource pressure interrupted early runs. The harness now
+uses a separate cache. Chrome verified decoded photography, white Search text, city
+selection and reset, bookings, cancellation and admin actions at 1440 and 390 pixels.
+Authentication also passed at 768 and 320. No demo templates were published as part
+of this refresh. Screenshots show isolated browser fixtures.
+
 ## Illustrated event templates
 
 At 91dfdef all 21 component tests passed. An isolated Chrome run timed out waiting for an updated venue. The repeat passed at 1440 and 390 with additional failure diagnostics and no application changes. Authentication passed at all four widths. The screenshots use isolated fixtures. Six fictional listings were separately added to development Atlas by explicit request.

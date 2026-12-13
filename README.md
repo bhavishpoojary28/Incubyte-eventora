@@ -200,12 +200,35 @@ No running development services or private environment files are needed for this
 Open /register to create a customer and /login to sign in. An empty database has no events.
 On a dedicated development database, provision an administrator using the instructions above.
 In Manage events (/admin), create a future event with a price in rupees and two seats.
-New event offers six editable templates. The category selects an original SVG poster automatically. Change the event code before reusing a published template.
+See the optional fictional event instructions below to populate a dedicated development database.
 Sign in as a customer in a separate tab. In Discover (/account), search by venue and book both seats.
 Check the receipt and sold-out state, then cancel from My bookings (/bookings).
 The cancelled entry remains visible. Return to Discover to check both seats are available again.
 The token lives in React memory for the current page. Signing out, refreshing or closing
 the tab clears it. Expiration returns the user to sign-in. See [session design](docs/architecture.md).
+
+### Optional fictional listings
+
+Starting Eventora never publishes a template. Check the intended development database before creating records.
+Sign in as an administrator, open Manage events, choose New event and select a template ending in (Demo).
+Review the future date in local time, venue, price and capacity. Keep the demo label so visitors can
+distinguish fictional listings. Click Create event once for each desired listing. Closing the form discards it.
+This sends POST /api/events. Existing codes, including archived codes, fail with HTTP 409.
+No template action updates an existing record.
+
+| Fictional example | City | Category | INR | Seats |
+| --- | --- | --- | ---: | ---: |
+| Marine Drive Live | Mumbai | Music | 1,499 | 220 |
+| Stack Summit | Bengaluru | Conference | 1,999 | 320 |
+| Metro Mic | Delhi | Comedy | 599 | 90 |
+| Spice Lane Festival | Hyderabad | Food | 399 | 450 |
+| Bay Screen Nights | Chennai | Film | 549 | 100 |
+| Morning Mile | Mumbai | Sports | 299 | 160 |
+
+City selection uses the venue text. Include the city in each venue. For other cities choose All cities
+and type the city under More filters. Category shortcuts use exact category names.
+[Photography and licence](docs/photos.md) are documented separately. Posters are illustrative and selected
+by category. No uploads, third-party requests or schema changes are required.
 
 ### Red-Green-Refactor workflow
 
