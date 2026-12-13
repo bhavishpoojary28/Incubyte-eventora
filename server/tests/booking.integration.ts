@@ -266,3 +266,21 @@ test("scope history to the authenticated owner and ignore supplied identity", as
     [other.body._id],
   );
 });
+
+test("include event details and retain purchase prices after repricing", async () => {
+  const id = await seed({ ticketPrice: 12345 });
+  await book(id).expect(201);
+  await api
+    .put(url + "/" + id)
+    .set("Authorization", admin)
+    .send({ ...details, ticketPrice: 90000 })
+    .expect(200);
+  const {
+    body: [row],
+  } = await history().expect(200);
+  assert.equal(row.event?.name, details.name, "missing event details");
+  assert.equal(row.eventId, id.toString());
+  assert.equal(row.event.ticketPrice, undefined);
+  assert.equal(row.unitPrice, 12345);
+  assert.equal(row.totalPrice, 24690);
+});
