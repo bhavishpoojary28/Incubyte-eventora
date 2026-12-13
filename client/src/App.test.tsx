@@ -372,3 +372,18 @@ test("edit details without sending stale seat inventory", async () => {
   expect(changes.availableSeats).toBeUndefined();
   expect(changes.startsAt).toBe(gig.startsAt.replace("Z", ".000Z"));
 });
+
+test("increase inventory through the dedicated seat operation", async () => {
+  const mock = await signInAs("admin");
+  fireEvent.click(screen.getByRole("link", { name: "Manage events" }));
+  await screen.findByRole("button", { name: "Add seats" });
+  click("Add seats");
+  enter("Additional seats", "5");
+  click("Confirm addition");
+  await screen.findByText("Seats added.");
+  expect(
+    mock.mock.calls.some(
+      ([u, o]) => u === "/api/events/abc/add-seats" && o.body === '{"seats":5}',
+    ),
+  ).toBe(true);
+});
