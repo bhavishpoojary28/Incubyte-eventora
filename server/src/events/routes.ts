@@ -86,6 +86,10 @@ events.post("/:id/book", async (req, res) => {
     res.locals.user.id,
     input.data.tickets,
   );
+  if (typeof booking === "string") {
+    res.status(409).json({ error: booking });
+    return;
+  }
   if (!booking) {
     res.status(404).json(missing);
     return;

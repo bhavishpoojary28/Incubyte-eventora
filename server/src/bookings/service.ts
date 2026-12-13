@@ -6,10 +6,13 @@ export async function reserve(
   tickets: number,
 ) {
   const event = await Event.findOneAndUpdate(
-    { _id: eventId, deletedAt: null },
+    { _id: eventId, deletedAt: null, availableSeats: { $gte: tickets } },
     { $inc: { availableSeats: -tickets } },
   );
-  if (!event) return null;
+  if (!event)
+    return (await Event.exists({ _id: eventId, deletedAt: null }))
+      ? ("Insufficient seats" as const)
+      : null;
   return Booking.create({
     unitPrice: event.ticketPrice,
     totalPrice: event.ticketPrice * tickets,
