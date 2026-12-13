@@ -1,5 +1,27 @@
 # Architecture and design decisions
 
+## Phase 8 browser authentication
+
+BrowserRouter maps /login and /register to a shared AuthForm. The registration endpoint
+returns a user record, so a separate sign-in is required. AuthForm validates input, blocks
+repeat submissions, limits requests to 15 seconds and aborts pending requests on unmount.
+The API client posts relative URLs. Vite supplies the development proxy.
+
+The useSession hook keeps a bearer token in React memory. This avoids persisting it in
+localStorage or sessionStorage. Refreshing or closing the page signs the user out. Same-origin
+malicious scripts could still act within an active session. An HttpOnly cookie alternative
+would require a server-side transport change and CSRF controls. Logout clears local state.
+A previously copied token can still be valid until its one-hour expiration.
+
+The browser reads exp to schedule the login redirect and checks on focus. Only Express
+verifies the signature and current permissions. The /account route contains no private data.
+When protected data screens arrive, send the bearer token and clear the session on a
+protected API 401, including early server rejection. A login 401 means incorrect credentials.
+
+The UI uses Tailwind utilities and CSS theme tokens, a white form surface, navy typography,
+indigo actions and decorative ticket art. At 820px and below only the form is shown.
+Fields use visible labels, linked validation errors, native controls and visible focus states.
+
 ## Phase 7 personal history and cancellation
 
 Authentication supplies the user ID. History filters by this ID and sorts by bookedAt

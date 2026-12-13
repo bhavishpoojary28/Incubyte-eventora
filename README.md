@@ -4,8 +4,8 @@ Eventora is a planned event ticket booking application for the Incubyte TDD kata
 Customers will discover upcoming events, book tickets and cancel eligible bookings.
 Administrators will manage events and inventory.
 
-**Phase 7 implements all eleven required API endpoints.**
-The client displays an Eventora heading. Customer and admin screens are pending.
+**Phase 8 includes registration, sign-in, a protected account screen and logout.**
+All eleven backend endpoints are implemented. Event, booking and admin screens are pending.
 
 ## Features and API
 
@@ -153,7 +153,9 @@ $env:JWT_SECRET = node -e "process.stdout.write(require('node:crypto').randomByt
 
 Changing the key invalidates existing tokens. Use a stable secret from private configuration
 when tokens need to survive restarts.
-The client needs no configuration yet. Its example reserves a public API URL for later.
+The client uses relative /api URLs. Vite forwards them to 127.0.0.1 on port 5000.
+If the API port changes, set EVENTORA_API_PORT in the shell that starts Vite.
+Production hosting must route /api to Express and use an index.html fallback for client routes.
 Never put credentials in VITE variables or AI chats.
 
 ## Running the backend and frontend
@@ -191,7 +193,16 @@ Run `npm test` for Jest, Supertest, Vitest and React Testing Library. The lifecy
 launches a temporary single-node MongoDB 8.0.12 replica set and may download the binary
 on first use. It supplies its own local URI. No Atlas account is needed for tests.
 Use `npm run typecheck`, `npm run lint` and `npm run format:check` for static checks.
-See the [test report](docs/test-report.md). Playwright journeys are pending.
+See the [test report](docs/test-report.md). Run `node --import tsx e2e/auth.ts`
+from the root with Google Chrome installed to check the authentication flow. This launches
+an isolated replica set, Express and Vite and saves empty-form captures in playwright-report.
+No running development services or private environment files are needed for this test.
+
+### Browser sessions
+
+Open /register to create a customer, /login to sign in and /account to sign out.
+The token lives in React memory for the current page. Signing out, refreshing or closing
+the tab clears it. Expiration returns the user to sign-in. See [session design](docs/architecture.md).
 
 ### Red-Green-Refactor workflow
 
@@ -208,7 +219,8 @@ Record real test outcomes against the checklist IDs as work progresses.
 
 ## Screenshots
 
-Pending a working application.
+Phase 8 browser captures show [desktop login](docs/screenshots/login-desktop.png)
+and [mobile registration](docs/screenshots/register-mobile.png). Dashboard captures are pending.
 
 ## Known limitations
 
@@ -221,6 +233,8 @@ OpenAI Codex reviewed the assessment, inspected the environment, compared requir
 drafted the design and checklist, and prepared the initial Git repository and documentation.
 In Phase 2 Codex configured both workspaces, wrote and ran tests, implemented startup and
 shutdown, and moved the driver lifecycle check to a child Node process after a Jest handshake failure.
+In Phase 8 Codex wrote interaction tests, drew the ticket illustration in SVG, implemented
+React forms and session handling, and checked the live API flow in isolated Chrome sessions.
 In Phase 7 Codex implemented history and cancellation, tested ownership and concurrent
 requests, and forced MongoDB to reject a seat update to verify cancellation rollback.
 In Phase 6 Codex implemented booking, tested simultaneous HTTP requests and forced MongoDB

@@ -1,5 +1,31 @@
 # Eventora test report
 
+## Phase 8 frontend authentication at 65f9626
+
+| Behaviour | Red | Green |
+| --- | --- | --- |
+| Protected navigation and labeled login | 942a5d8 | 7e9ea48 |
+| Local credential validation | 3f7d7d0 | 4094488 |
+| Pending and rejected login | cf359d1 | 0a1c373 |
+| In-memory login and logout | 8b6f37f | 1a46518 |
+| Registration and duplicate email | 2fec204 | 5b8f0b7 |
+| Expired token and timeout redirect | 45c78ce | 4ce7f7b |
+| Password visibility | 3bb8e80 | 9b387fb |
+| Chrome registration through Vite | 83e11c3 | deb73c7 |
+| Offline and malformed responses | 643bd1b | 57aee87 |
+| Abort pending request on unmount | 66f2b03 | 88a63dd |
+
+The initial Chrome registration received 404 before proxy integration. The final
+`node --import tsx e2e/auth.ts` run passed at 1440x900, 768x1024, 390x844 and 320x640
+in headless Chrome using real Express routes and a temporary MongoDB replica set.
+It checked anonymous redirection, first two Tab stops, horizontal overflow, registration
+(201), login (200), logout, a second login and reload. These are viewport checks,
+not a physical-device or screen-reader audit. Empty forms were captured before typing.
+
+The full workspace run passed 10 Vitest tests, 14 Jest tests in five suites, type
+checking, lint, formatting checks and both builds. Vitest uses controlled fetch responses
+and a simulated clock for expiry. No frontend coverage percentage was measured.
+
 ## Phase 7 history and cancellation at e928289
 
 | Behaviour | Red | Green |

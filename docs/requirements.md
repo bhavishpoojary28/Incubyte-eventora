@@ -26,6 +26,10 @@ All event and booking routes require authentication. Admin permissions are enfor
 
 ## Application and engineering checklist
 
+Phase 8 evidence for registration, sign-in and the authentication portion of M5 and M6
+is in client/src/App.test.tsx and e2e/auth.ts. See the [browser results](test-report.md).
+Full UI journeys and final screenshots remain outstanding.
+
 Phase 4 evidence for EVT1, EVT2, EVT4, EVT5, INV1 and event permissions under AUTH3
 is in server/src/events and server/tests/events.integration.ts. Phase 5 adds EVT3 and search
 authentication in the same files. See the [Red and Green commit pairs](test-report.md).
