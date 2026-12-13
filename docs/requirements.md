@@ -64,7 +64,7 @@ server/tests/booking.integration.ts. See [Phase 7 evidence](test-report.md).
 - [ ] SUB1 Confirm original work, a fresh repository and first commit after receipt. Reuse of an earlier kata or copied code risks rejection.
 - [x] SUB2 Verify each assisted commit credits the actual tools after two empty lines. For Codex use `Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>`.
 - [ ] SUB3 Include every session in root `prompts/` as original exports or public share links. If a tool cannot save or export, include a complete verbatim copy and name the tool. Only redact credentials, personal information and local paths. Edited or summarised history risks rejection.
-- [ ] SUB4 Check README overview, local setup and startup for both packages, final screenshots, and exact heading `My AI Usage` with tools, use and personal reflection. Prepare to discuss AI assistance.
+- [x] SUB4 Check README overview, local setup and startup for both packages, final screenshots, and exact heading `My AI Usage` with tools, use and personal reflection. Prepare to discuss AI assistance.
 - [x] SUB5 Include a test report backed by real executions.
 - [ ] SUB6 After explicit approval, provide a public GitHub link or commit all intended files, create a bundle with `git bundle create <your-full-name>.bundle --all`, verify with `git bundle verify <your-full-name>.bundle` and upload via the assessment channel. Replace the filename placeholder first. The PDF shows an upload placeholder.
 

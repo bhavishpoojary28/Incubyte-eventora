@@ -265,7 +265,9 @@ can create separate reservations. The application uses INR and browser-local cal
 
 ## My AI Usage
 
-OpenAI Codex reviewed the assessment, inspected the environment, compared requirements,
+I used ChatGPT to review the assessment, plan the phases and prepare the master prompt and OpenAI Codex for implementation, testing and documentation. Codex helped draft this reflection from my feedback.
+
+Codex reviewed the assessment, inspected the environment, compared requirements,
 drafted the design and checklist, and prepared the initial Git repository and documentation.
 In Phase 2 Codex configured both workspaces, wrote and ran tests, implemented startup and
 shutdown, and moved the driver lifecycle check to a child Node process after a Jest handshake failure.
@@ -287,5 +289,20 @@ ran browser journeys and reviewed the captures. The review found duplicate feedb
 admin actions. A failing test reproduced it and a shared confirmation state fixed it.
 Codex also investigated DNS resolution and added an isolated persistence check.
 
-The author's personal reflection is pending. The root `prompts/` directory is reserved for
-complete original histories or public share links. No conversation evidence has been added yet.
+### Personal reflection
+
+I found the step-by-step explanations useful, especially when checking how JWT protects the API.
+I asked Codex to show me where Eventora enforces authentication. The most useful example was
+following a request from the browser to an administrator-only route. The browser sends a bearer
+token, Express verifies it, and the server reads the user's current role from MongoDB before
+allowing an event change. That example helped me distinguish a missing or expired token (401)
+from a signed-in customer trying to change an event (403).
+
+I also asked for evidence that two customers cannot buy the last seat. Codex ran competing
+requests against an isolated MongoDB replica set and checked rollback after a failed booking.
+For a rule like this, I wanted to see what happened to the stored seat count as well as the
+response each customer received.
+
+### Conversation evidence
+
+The [ChatGPT conversation](prompts/ChatGPT-Incubyte-Job-Inquiry.pdf) contains all 50 pages of the supplied PDF. Personal details, private connection information and local paths have been redacted. The full OpenAI Codex conversation is still outstanding.
