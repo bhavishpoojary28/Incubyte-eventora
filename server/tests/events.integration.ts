@@ -164,3 +164,25 @@ test("replace details without overwriting concurrent inventory", async () => {
     .send(details)
     .expect(404, { error: "Event not found" });
 });
+
+test("add positive seats atomically without overflow", async () => {
+  const {
+    body: { _id },
+  } = await create().expect(201);
+  const add = (seats: unknown, id = _id) =>
+    api
+      .post(url + "/" + id + "/add-seats")
+      .set("Authorization", admin)
+      .send({ seats });
+  await add(1).unset("Authorization").expect(401);
+  await add(1).set("Authorization", customer).expect(403);
+  for (const value of [0, -1, 1.5, "2", null])
+    await add(value).expect(400, { error: "Invalid seats" });
+  await add(Number.MAX_SAFE_INTEGER).expect(409);
+  await add(1, new Types.ObjectId()).expect(404);
+  await Promise.all([add(2).expect(200), add(3).expect(200)]);
+  assert.equal(
+    (await events().findOne({ eventCode: "EV-01" }))?.availableSeats,
+    10,
+  );
+});
