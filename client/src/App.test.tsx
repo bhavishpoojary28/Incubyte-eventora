@@ -94,11 +94,17 @@ test("show progress and recover from rejected credentials", async () => {
 });
 
 test("open protected account after login and clear session on logout", async () => {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply({ token: token() })));
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(reply({ token: token() }))
+      .mockImplementation(() => Promise.resolve(reply([]))),
+  );
   open();
   fill();
   click("Sign in");
-  await screen.findByRole("heading", { name: "Your account" });
+  await screen.findByRole("heading", { name: "Discover events" });
   expect(location.pathname).toBe("/account");
   expect(localStorage.length + sessionStorage.length).toBe(0);
   click("Log out");
@@ -208,3 +214,25 @@ test("abort submitted credentials when leaving the form", async () => {
   cleanup();
   expect(signal?.aborted).toBe(true);
 });
+const gig = {
+  _id: "abc",
+  name: "Midnight Jazz",
+  category: "Music",
+  venue: "Town Hall",
+  eventCode: "JAZZ",
+  ticketPrice: 49950,
+  availableSeats: 4,
+  startsAt: "2099-01-01T17:00:00Z",
+};
+async function signInAs(role = "customer", rows: object[] = [gig]) {
+  const mock = vi
+    .fn()
+    .mockResolvedValueOnce(reply({ role, token: token() }))
+    .mockImplementation(() => Promise.resolve(reply(rows)));
+  vi.stubGlobal("fetch", mock);
+  open();
+  fill();
+  click("Sign in");
+  await screen.findByText("Midnight Jazz");
+  return mock;
+}
