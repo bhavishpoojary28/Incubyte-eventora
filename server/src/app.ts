@@ -16,7 +16,13 @@ export function createApp(secret: string) {
       return;
     }
     if (err.code === 11000) {
-      res.status(409).json({ error: "Email already registered" });
+      res
+        .status(409)
+        .json({
+          error: err.keyPattern?.eventCode
+            ? "Event code already registered"
+            : "Email already registered",
+        });
       return;
     }
     if (err.type === "entity.parse.failed") {

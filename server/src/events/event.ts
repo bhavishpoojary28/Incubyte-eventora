@@ -1,7 +1,13 @@
 import { Schema, model } from "mongoose";
 const schema = new Schema(
   {
-    eventCode: { type: String, trim: true, uppercase: true, required: true },
+    eventCode: {
+      type: String,
+      trim: true,
+      unique: true,
+      uppercase: true,
+      required: true,
+    },
     name: { type: String, required: true },
     venue: { type: String, required: true },
     category: { type: String, required: true },
