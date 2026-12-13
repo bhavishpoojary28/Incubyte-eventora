@@ -5,7 +5,7 @@ import { creation, details, addition } from "./validation";
 import { createEvent, upcoming, changeEvent, addSeats } from "./service";
 export const events = Router();
 const missing = { error: "Event not found" };
-events.get("/", async (_req, res) => {
+events.get(["/", "/search"], async (_req, res) => {
   res.json(await upcoming());
 });
 events.post("/", requireAdmin, async (req, res) => {
