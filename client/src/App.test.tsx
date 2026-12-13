@@ -432,3 +432,28 @@ test("show checkout conflict without a receipt when seats run out", async () => 
   await screen.findByText("Insufficient seats");
   expect(screen.queryByText("Booking confirmed")).toBeNull();
 });
+
+test("preview a concert template before publishing a real event", async () => {
+  const mock = await signInAs("admin");
+  fireEvent.click(screen.getByRole("link", { name: "Manage events" }));
+  await screen.findByRole("button", { name: "New event" });
+  click("New event");
+  enter("Event template", "ECHO");
+  expect(screen.getByDisplayValue("Echo After Dark")).toBeTruthy();
+  expect(screen.getByRole("img", { name: "Music poster" })).toBeTruthy();
+  expect(
+    mock.mock.calls.some(
+      ([u, o]) => u === "/api/events" && o.method === "POST",
+    ),
+  ).toBe(false);
+  click("Create event");
+  await screen.findByText("Event created.");
+  expect(
+    mock.mock.calls.some(
+      ([u, o]) =>
+        u === "/api/events" &&
+        o.method === "POST" &&
+        JSON.parse(o.body).eventCode === "ECHO",
+    ),
+  ).toBe(true);
+});
