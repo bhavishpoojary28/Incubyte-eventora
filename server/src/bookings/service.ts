@@ -44,5 +44,8 @@ export async function reserve(
 
 export class TotalOverflow extends Error {}
 export function historyFor(userId: string) {
-  return Booking.find({ userId }).sort({ bookedAt: -1, _id: -1 });
+  return Booking.find({ userId })
+    .populate("event", "name venue category startsAt eventCode")
+    .lean()
+    .sort({ bookedAt: -1, _id: -1 });
 }

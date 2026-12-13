@@ -16,6 +16,12 @@ const schema = new Schema(
   },
   { versionKey: false },
 );
+schema.virtual("event", {
+  ref: "Event",
+  localField: "eventId",
+  foreignField: "_id",
+  justOne: true,
+});
 schema.index({ eventId: 1, status: 1 });
 schema.index({ userId: 1, bookedAt: -1, _id: -1 });
 export const Booking = model("Booking", schema);
