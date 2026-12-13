@@ -1,3 +1,4 @@
+import { cancelFor } from "./service";
 import type { RequestHandler } from "express";
 import { z } from "zod";
 import { reserve, historyFor } from "./service";
@@ -25,4 +26,19 @@ export const bookTickets: RequestHandler<{ id: string }> = async (req, res) => {
 };
 export const myBookings: RequestHandler = async (_req, res) => {
   res.json(await historyFor(res.locals.user.id));
+};
+export const cancelBooking: RequestHandler<{ id: string }> = async (
+  req,
+  res,
+) => {
+  if (!/^[a-f0-9]{24}$/i.test(req.params.id)) {
+    res.status(400).json({ error: "Invalid booking ID" });
+    return;
+  }
+  const result = await cancelFor(req.params.id, res.locals.user.id);
+  if (!result) {
+    res.status(404).json({ error: "Booking not found" });
+    return;
+  }
+  res.json(result);
 };

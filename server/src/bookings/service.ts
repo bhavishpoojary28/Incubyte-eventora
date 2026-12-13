@@ -49,3 +49,16 @@ export function historyFor(userId: string) {
     .lean()
     .sort({ bookedAt: -1, _id: -1 });
 }
+export async function cancelFor(id: string, userId: string) {
+  const booking = await Booking.findOneAndUpdate(
+    { _id: id, userId },
+    { $set: { status: "cancelled", cancelledAt: new Date() } },
+    { returnDocument: "after" },
+  );
+  if (!booking) return null;
+  await Event.updateOne(
+    { _id: booking.eventId },
+    { $inc: { availableSeats: booking.tickets } },
+  );
+  return booking;
+}

@@ -6,6 +6,7 @@ const schema = new Schema(
     unitPrice: { type: Number, required: true },
     totalPrice: { type: Number, required: true },
     tickets: { type: Number, required: true },
+    cancelledAt: { type: Date, default: null },
     bookedAt: { type: Date, required: true },
     status: {
       type: String,
