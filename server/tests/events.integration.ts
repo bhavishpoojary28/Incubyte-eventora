@@ -123,3 +123,44 @@ test("list only upcoming live events including sold out events", async () => {
     ["EARLY", "EV-01"],
   );
 });
+
+test("replace details without overwriting concurrent inventory", async () => {
+  const {
+    body: { _id },
+  } = await create().expect(201);
+  const put = (data: object) =>
+    api
+      .put(url + "/" + _id)
+      .set("Authorization", admin)
+      .send(data);
+  await put(details).unset("Authorization").expect(401);
+  await put(details).set("Authorization", customer).expect(403);
+  await put({ ...details, availableSeats: 99 }).expect(400);
+  await put({ ...details, ticketPrice: -1 }).expect(400);
+  await put({ ...details, startsAt: "invalid" }).expect(400);
+  await Promise.all([
+    put({ ...details, name: "Updated" }).expect(200),
+    events().updateOne(
+      { eventCode: "EV-01" },
+      { $inc: { availableSeats: -2 } },
+    ),
+  ]);
+  const saved = await events().findOne({ eventCode: "EV-01" });
+  assert.equal(saved?.availableSeats, 3);
+  assert.equal(saved?.name, "Updated");
+  await create({ ...event, eventCode: "SECOND" }).expect(201);
+  await put({ ...details, eventCode: "second" }).expect(409, {
+    error: "Event code already registered",
+  });
+  assert.equal(await events().countDocuments({ eventCode: "EV-01" }), 1);
+  await api
+    .put(url + "/bad")
+    .set("Authorization", admin)
+    .send(details)
+    .expect(400);
+  await api
+    .put(url + "/" + new Types.ObjectId())
+    .set("Authorization", admin)
+    .send(details)
+    .expect(404, { error: "Event not found" });
+});
