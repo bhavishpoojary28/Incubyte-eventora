@@ -316,3 +316,20 @@ test("filter by exact case insensitive category", async () => {
   await matches({ category: "mus" }, []);
   await matches({ category: "Music.*" }, []);
 });
+
+test("apply inclusive integer paise bounds and reject invalid ranges", async () => {
+  await seedSearch();
+  await matches({ minPrice: 500 }, ["D", "B", "C"]);
+  await matches({ maxPrice: 0 }, ["A"]);
+  await matches({ minPrice: 500, maxPrice: 500 }, ["D", "B"]);
+  await matches({ minPrice: 1001 }, []);
+  for (const query of [
+    { minPrice: 2, maxPrice: 1 },
+    { minPrice: "-1" },
+    { maxPrice: "1.2" },
+    { maxPrice: "1e3" },
+    { minPrice: "" },
+    { maxPrice: "9007199254740992" },
+  ])
+    await search(query).expect(400, { error: "Invalid search filters" });
+});
