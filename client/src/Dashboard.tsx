@@ -68,6 +68,13 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
           <History api={api} now={now} />
         ) : (
           <>
+            <div className="edition" aria-hidden="true">
+              <span>
+                Eventora &nbsp; / &nbsp;{" "}
+                {pathname === "/admin" ? "Studio" : "What's on"}
+              </span>
+              <b>&#10035;</b>
+            </div>
             <h1>
               {pathname === "/admin" ? "Manage events" : "Discover events"}
             </h1>

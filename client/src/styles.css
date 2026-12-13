@@ -217,7 +217,7 @@ a:hover {
 }
 .workspace {
   min-height: 100svh;
-  background: #f8f9fe;
+  background: #fcfbf7;
   overflow-wrap: anywhere;
 }
 .wrap {
@@ -265,7 +265,9 @@ a:hover {
 }
 .workspace h1 {
   margin-bottom: 26px;
-  font-size: clamp(32px, 3.5vw, 46px);
+  font-size: clamp(34px, 7.8vw, 106px);
+  letter-spacing: -0.076em;
+  line-height: 1.05;
 }
 .workspace h2 {
   font-size: 23px;
@@ -332,7 +334,7 @@ a:hover {
 dialog {
   background: white;
   border: 1px solid #e0e2f1;
-  border-radius: 18px;
+  border-radius: 16px;
   box-shadow: 0 5px 18px #24265906;
 }
 .filters {
@@ -393,7 +395,7 @@ dialog {
   padding: 8px 11px;
 }
 .cover {
-  height: 162px;
+  height: clamp(175px, 16vw, 223px);
   position: relative;
   overflow: hidden;
   background: #f9ab80;
@@ -547,5 +549,98 @@ dialog::backdrop {
   }
   .workspace nav a {
     font-size: 13px;
+  }
+}
+
+.event-fields {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+.workspace select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid #cbd0df;
+  padding: 10px;
+  border-radius: 9px;
+  background: white;
+}
+.workspace dialog .cover {
+  height: 115px;
+  border-radius: 10px;
+}
+.edition {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 12px/1.2 monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #4936bc;
+}
+.edition b {
+  font: normal clamp(36px, 5vw, 68px)/1 sans-serif;
+  transform: rotate(12deg);
+}
+.workspace button {
+  border-radius: 30px;
+}
+.workspace .cards article {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+.cards .cover {
+  border-radius: 16px;
+  isolation: isolate;
+}
+.cards .info {
+  padding: 19px 2px 10px;
+}
+.cards h2 {
+  font-size: clamp(25px, 2.15vw, 33px);
+  letter-spacing: -0.05em;
+}
+.cards footer {
+  border-bottom: 1px solid #cbcbd4;
+  padding-bottom: 18px;
+}
+.cards footer > button:enabled {
+  background: #181a33;
+  min-width: 92px;
+}
+.cards footer > button:enabled:hover {
+  background: #5033e8;
+}
+.filters {
+  box-shadow: none;
+  background: #efeee9;
+  border: none;
+}
+.workspace .filters input {
+  border-color: transparent;
+  border-radius: 8px;
+}
+.workspace .filters .quiet {
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.workspace header button {
+  background: #171731;
+  color: white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cards svg,
+  .edition b {
+    transition: transform 0.55s cubic-bezier(0.22, 0.7, 0.25, 1);
+  }
+  .cards article:hover svg {
+    transform: scale(1.07);
+  }
+  main:hover .edition b {
+    transform: rotate(84deg);
   }
 }
