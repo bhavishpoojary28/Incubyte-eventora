@@ -163,3 +163,14 @@ test("expire a signed in session and reject stale login responses", async () => 
   expect(location.pathname).toBe("/login");
   expect(screen.getByRole("status").textContent).toContain("expired");
 });
+
+test("reveal and conceal password without submitting", async () => {
+  open();
+  fill();
+  click("Show password");
+  expect(screen.getByLabelText("Password").getAttribute("type")).toBe("text");
+  click("Hide password");
+  expect(screen.getByLabelText("Password").getAttribute("type")).toBe(
+    "password",
+  );
+});
