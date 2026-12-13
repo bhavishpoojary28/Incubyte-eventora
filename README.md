@@ -4,8 +4,8 @@ Eventora is a planned event ticket booking application for the Incubyte TDD kata
 Customers will discover upcoming events, book tickets and cancel eligible bookings.
 Administrators will manage events and inventory.
 
-**Phase 4 provides authentication and event management APIs.**
-The client displays an Eventora heading. Search, booking workflows and frontend screens are pending.
+**Phase 5 provides authentication, event management and event search APIs.**
+The client displays an Eventora heading. Booking workflows and frontend screens are pending.
 
 ## Features and API
 
@@ -35,6 +35,7 @@ deletion. A standalone local server cannot execute these transactions.
 | --- | --- | --- |
 | POST /api/events | Admin | 201 with created event |
 | GET /api/events | Any authenticated user | 200 with upcoming events in ascending start and ID order, including sold-out events |
+| GET /api/events/search | Any authenticated user | 200 with events matching every supplied filter |
 | PUT /api/events/:id | Admin | 200 with updated event. Send all metadata fields and omit availableSeats |
 | DELETE /api/events/:id | Admin | 204 without body. Archives the event |
 | POST /api/events/:id/add-seats | Admin | 200 with updated event. Send `{"seats":50}` |
@@ -66,6 +67,28 @@ for duplicate codes, seat overflow or protected booking conflicts.
 Confirmed bookings block deletion and start-time changes. Other edits remain possible.
 Archival keeps the event document, booking references and code reservation. Cancelled
 bookings remain intact. Repeating a deletion returns 404. See [design](docs/architecture.md).
+
+### Search filters
+
+Example request path (send your bearer token in the Authorization header)
+
+```http
+GET /api/events/search?name=Jazz&venue=Hall&category=Music&startDate=2099-01-01&endDate=2099-04-30&minPrice=0&maxPrice=50000
+```
+
+| Optional keys | Matching rules |
+| --- | --- |
+| name, venue | Case-insensitive literal substring |
+| category | Case-insensitive exact match |
+| startDate, endDate | Inclusive start-time bounds. YYYY-MM-DD covers the whole UTC day. ISO timestamps require Z or an offset. Encode a plus sign as %2B |
+| minPrice, maxPrice | Inclusive nonnegative integer paise. Use digits only. Zero includes free events |
+
+Text is trimmed and must contain 1–200 characters. Each key may appear once.
+All filters combine with AND. Missing bounds are open. The server always excludes archived
+events and starts at or before the current time. Sold-out events remain visible.
+Without filters the result matches the upcoming list. Results sort by startsAt then _id
+ascending. No matches return HTTP 200 with an empty array. Unknown or repeated keys,
+invalid values and inverted ranges return HTTP 400 with `{"error":"Invalid search filters"}`.
 
 ## Technology stack
 
@@ -165,6 +188,8 @@ OpenAI Codex reviewed the assessment, inspected the environment, compared requir
 drafted the design and checklist, and prepared the initial Git repository and documentation.
 In Phase 2 Codex configured both workspaces, wrote and ran tests, implemented startup and
 shutdown, and moved the driver lifecycle check to a child Node process after a Jest handshake failure.
+In Phase 5 Codex added and tested search filters and compared MongoDB execution plans
+on synthetic data. The price index experiment informed the decision to keep the existing indexes.
 In Phase 4 Codex wrote event integration tests, implemented the event API and refactored
 database operations into a service. The inventory test simulates a booking decrement.
 In Phase 3 Codex wrote and ran authentication tests, implemented account creation, login,

@@ -1,5 +1,26 @@
 # Eventora test report
 
+## Phase 5 search at 947a161
+
+| Behaviour | Red | Green |
+| --- | --- | --- |
+| Protected upcoming search with stable ties | db480f7 | 081f37a |
+| Literal name matching and validation | 8afd8fe | c0cc490 |
+| Venue fragments | b283fa1 | b2d2da8 |
+| Exact category | acbf420 | 434a75b |
+| Integer price range | 7ee9f21 | 4298341 |
+| UTC days and offset timestamps | 0cf34e4 | ec5a378 |
+
+Each Red execution had one failing case. The combined AND and strict key regression
+cases passed on first execution (db5f7b0). All 17 native event tests passed after extracting
+shared range construction. This includes eight new search tests. Run them together with
+`node --import tsx --test server/tests/events.integration.ts`.
+
+The workspace run passed 13 Jest tests including the event wrapper and one Vitest test.
+Type checking, lint, formatting checks and both production builds passed.
+The event-only coverage command below measured 100% lines, 95% branches and 100% functions
+in Phase 5. See [index experiments](architecture.md) for synthetic query plan results.
+
 ## Phase 4 events at c7b3b9d
 
 | Behaviour | Red | Green |

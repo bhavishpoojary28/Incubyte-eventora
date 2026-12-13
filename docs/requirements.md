@@ -27,8 +27,9 @@ All event and booking routes require authentication. Admin permissions are enfor
 ## Application and engineering checklist
 
 Phase 4 evidence for EVT1, EVT2, EVT4, EVT5, INV1 and event permissions under AUTH3
-is in server/src/events and server/tests/events.integration.ts. See the
-[Red and Green commit pairs](test-report.md). Search and booking permissions remain pending.
+is in server/src/events and server/tests/events.integration.ts. Phase 5 adds EVT3 and search
+authentication in the same files. See the [Red and Green commit pairs](test-report.md).
+Booking permissions remain pending.
 
 - [ ] DB1 (A p. 1) Run the REST API against persistent storage and verify records survive restart.
 - [ ] UI1 (A p. 2) React SPA using HTML5, CSS3 and Tailwind. Review responsive layouts, visual quality and usability.

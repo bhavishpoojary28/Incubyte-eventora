@@ -1,5 +1,31 @@
 # Architecture and design decisions
 
+## Phase 5 search and index evaluation
+
+The router passes only validated filters into the shared upcoming-event query. Escaping
+regular expression metacharacters keeps text literal. The server controls all query operators.
+The time cutoff remains strict even when an inclusive lower bound is supplied.
+
+MongoDB 8.0.12 executionStats on an isolated replica set used 1,000 active events on
+consecutive days starting 2090-01-01 UTC, prices 0–999 paise, every tenth event named Jazz
+and categorised Music. These are query plan counts, not production latency measurements.
+
+| Filter | Index | Returned | Documents examined | Keys examined | Extra sort |
+| --- | --- | ---: | ---: | ---: | --- |
+| None | Existing | 1000 | 1000 | 1000 | No |
+| Through Jan 10 at midnight | Existing | 10 | 10 | 10 | No |
+| Jazz name or Music category, separate queries | Existing | 100 | 1000 | 1000 | No |
+| maxPrice 9 | Existing | 10 | 1000 | 1000 | No |
+| maxPrice 9 | Trial | 10 | 10 | 11 | Yes |
+| maxPrice 899 | Trial | 900 | 900 | 901 | Yes |
+
+Keep (deletedAt, startsAt, _id) for ordering and date ranges. The trial index
+(deletedAt, ticketPrice, startsAt, _id) was forced with hint only in the temporary database.
+Consider it if narrow price filters dominate. Broad ranges save little and require sorting,
+and another index costs storage and write work. Literal substring searches still scan candidates.
+For frequent exact categories consider a normalised category key before startsAt in a separate
+index. Preserve the existing index for queries without a category. Revisit with real usage.
+
 ## Phase 4 implementation
 
 The current server places auth and events directly under server/src. Event routes validate
