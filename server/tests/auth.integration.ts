@@ -59,3 +59,15 @@ test("reject duplicate normalized email", async () => {
   });
   assert.equal(await users().countDocuments(), 1);
 });
+
+test("reject malformed registration without writes", async () => {
+  for (const fields of [
+    { name: " " },
+    { email: "invalid" },
+    { password: "short" },
+    { password: "\u00e9".repeat(37) },
+    { password: 123 },
+  ])
+    await register({ ...user, ...fields }).expect(400);
+  assert.equal(await users().countDocuments(), 0);
+});
