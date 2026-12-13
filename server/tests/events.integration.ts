@@ -354,3 +354,34 @@ test("bound future starts by inclusive UTC days or explicit instants", async () 
   ])
     await search(query).expect(400);
 });
+test("combine all filters with AND and retain inclusive end of day", async () => {
+  await seedSearch();
+  const query = {
+    name: "Jazz",
+    venue: "Hall",
+    category: "MUSIC",
+    startDate: "2099-01-01",
+    endDate: "2099-01-01",
+    minPrice: 500,
+    maxPrice: 500,
+  };
+  await matches(query, ["B"]);
+  await matches({ ...query, venue: "Studio" }, []);
+  await matches({ ...query, maxPrice: 1000, minPrice: 501 }, []);
+  await events().updateOne(
+    { eventCode: "B" },
+    { $set: { startsAt: new Date("2099-01-01T23:59:59.999Z") } },
+  );
+  await matches(query, ["B"]);
+});
+test("reject unknown, operator-shaped and repeated query keys", async () => {
+  for (const query of [
+    { unknown: "x" },
+    { "name[$ne]": "Jazz" },
+    { $where: "x" },
+    { venue: ["A", "B"] },
+    { minPrice: [1, 2] },
+    { category: " " },
+  ])
+    await search(query).expect(400, { error: "Invalid search filters" });
+});
