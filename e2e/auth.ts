@@ -26,6 +26,10 @@ async function check() {
         server: { host: "127.0.0.1", port: 0 },
       });
       try {
+        assert.equal(
+          site.config.server.proxy?.["/api"],
+          "http://127.0.0.1:" + address.port,
+        );
         await site.listen();
         const browser = await chromium.launch({
           channel: process.env.CHROME_CHANNEL || "chrome",
@@ -33,6 +37,7 @@ async function check() {
         try {
           for (const [width, height] of [
             [1440, 900],
+            [768, 1024],
             [390, 844],
             [320, 640],
           ] as const) {
@@ -52,6 +57,16 @@ async function check() {
               });
             };
             await layout("login");
+            await page.keyboard.press("Tab");
+            assert.equal(
+              await page.evaluate(() => document.activeElement?.id),
+              "email",
+            );
+            await page.keyboard.press("Tab");
+            assert.equal(
+              await page.evaluate(() => document.activeElement?.id),
+              "password",
+            );
             await page.getByRole("link", { name: "Create account" }).click();
             await layout("register");
             const email = "test" + width + "@example.org";
@@ -79,6 +94,11 @@ async function check() {
             await fill();
             await submit("login", "Sign in");
             await page.getByRole("button", { name: "Log out" }).click();
+            await page.waitForURL("**/login");
+            await fill();
+            await submit("login", "Sign in");
+            await page.waitForURL("**/account");
+            await page.reload();
             await page.waitForURL("**/login");
             await page.close();
             console.log("Passed", width, height);
