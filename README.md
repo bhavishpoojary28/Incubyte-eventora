@@ -233,7 +233,7 @@ Record real test outcomes against the checklist IDs as work progresses.
 
 ## Known limitations
 
-Atlas authentication is pending local credential configuration. The isolated restart test keeps
+Atlas authentication and replica set support were verified with read-only ping and hello commands. The isolated restart test keeps
 MongoDB running while Express reconnects. It does not simulate host failure or OS signal delivery.
 Inventory can change before confirmation. The receipt shows the server's committed price.
 After an interrupted confirmation, check My bookings before retrying because separate requests

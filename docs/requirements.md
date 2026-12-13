@@ -31,7 +31,7 @@ is in client/src/App.test.tsx and e2e/auth.ts. See the [browser results](test-re
 Dashboard.tsx, Filters.tsx, Modal.tsx, History.tsx and Manage.tsx implement UI1-4.
 See e2e/journeys.ts and the [screenshots](../README.md#screenshots). DB1 is covered by
 server/tests/lifecycle.ts at 7637612 with MongoDB running across Express restarts.
-Live Atlas authentication remains a separate local setup step. See the [final checks](test-report.md)
+Live Atlas authentication passed a separate read-only connectivity check. See the [final checks](test-report.md)
 for ENG1, M3, M5 and M6. Accessibility evidence covers labels, keyboard use and layout checks only.
 
 Phase 4 evidence for EVT1, EVT2, EVT4, EVT5, INV1 and event permissions under AUTH3

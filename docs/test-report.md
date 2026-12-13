@@ -1,5 +1,9 @@
 # Eventora test report
 
+## Atlas connectivity follow-up
+
+A separate read-only connection using the server configuration returned ping ok 1 and confirmed a replica set. Automatic collection and index creation were disabled. No live write permissions were tested. The Windows adapter lookup now uses .NET network interfaces after two timeouts loading networking cmdlets. All three isolated DNS tests, server type checking and lint passed after the change.
+
 ## Final application checks
 
 The application revision is 09dab0b with browser harness 846b11d. Older sections below
