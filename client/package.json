@@ -1,0 +1,28 @@
+{
+  "name": "@eventora/client",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vite": "^7",
+    "@vitejs/plugin-react": "^5",
+    "vitest": "^4",
+    "jsdom": "^27",
+    "@testing-library/react": "^16",
+    "@testing-library/dom": "^10",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@tailwindcss/vite": "^4",
+    "tailwindcss": "^4",
+    "eslint-plugin-react-hooks": "^7"
+  },
+  "dependencies": {
+    "react": "^19",
+    "react-dom": "^19",
+    "react-router-dom": "^7"
+  }
+}

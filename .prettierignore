@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+prompts
+docs
+README.md
+package-lock.json
+playwright-report
+test-results
