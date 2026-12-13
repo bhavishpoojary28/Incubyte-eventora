@@ -33,5 +33,5 @@ export async function signIn(
     expiresIn: "1h",
     algorithm: "HS256",
   });
-  return { token };
+  return { token, role: user.role };
 }
