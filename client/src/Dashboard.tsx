@@ -72,7 +72,13 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
               {pathname === "/admin" ? "Manage events" : "Discover events"}
             </h1>
             {pathname === "/admin" ? (
-              <Manage api={api} refresh={() => reload((n) => n + 1)} />
+              <Manage
+                api={api}
+                refresh={(message) => {
+                  setNotice(message);
+                  reload((n) => n + 1);
+                }}
+              />
             ) : (
               <Filters
                 apply={(q) => {

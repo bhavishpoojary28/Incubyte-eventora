@@ -52,21 +52,20 @@ export function Manage({
   refresh,
 }: {
   api: RequestApi;
-  refresh: () => void;
+  refresh: (message: string) => void;
 }) {
   const [edit, setEdit] = useState<Edit>();
-  const [notice, setNotice] = useState("");
+
   return (
     <>
       <button
         onClick={() => {
-          setNotice("");
           setEdit({ kind: "create" });
         }}
       >
         New event
       </button>
-      {notice && <p role="status">{notice}</p>}
+
       {edit && (
         <Editor
           edit={edit}
@@ -74,8 +73,7 @@ export function Manage({
           close={() => setEdit(undefined)}
           done={(message) => {
             setEdit(undefined);
-            setNotice(message);
-            refresh();
+            refresh(message);
           }}
         />
       )}
