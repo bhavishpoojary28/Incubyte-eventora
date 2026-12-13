@@ -1,9 +1,19 @@
-import express from "express";
-export function createApp() {
+import express, { type ErrorRequestHandler } from "express";
+import { authRouter } from "./auth/routes";
+export function createApp(secret?: string) {
   const app = express();
   app.use(express.json());
+  app.use("/api/auth", authRouter(secret));
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found" });
   });
+  const errors: ErrorRequestHandler = (err, _req, res, _next) => {
+    if (err.type === "entity.parse.failed") {
+      res.status(400).json({ error: "Invalid JSON" });
+      return;
+    }
+    res.status(500).json({ error: "Internal error" });
+  };
+  app.use(errors);
   return app;
 }
