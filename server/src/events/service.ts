@@ -43,6 +43,7 @@ function literal(value: string, exact = false) {
 }
 export function upcoming(filters: z.infer<typeof searchQuery> = {}) {
   return Event.find({
+    ...(filters.venue && { venue: literal(filters.venue) }),
     ...(filters.name && { name: literal(filters.name) }),
     deletedAt: null,
     startsAt: { $gt: new Date() },
