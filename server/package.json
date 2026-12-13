@@ -9,8 +9,10 @@
     "test": "jest --runInBand"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
     "@types/express": "^5",
     "@types/jest": "^30",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/supertest": "^6",
     "jest": "^30",
     "mongodb-memory-server-core": "^12.0.0",
@@ -19,7 +21,9 @@
     "tsx": "^4"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "express": "^5",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9",
     "zod": "^4"
   }
