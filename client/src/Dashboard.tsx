@@ -1,3 +1,4 @@
+import { Checkout } from "./Modal";
 import { Filters } from "./Filters";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -10,6 +11,7 @@ type Props = {
   logout: () => void;
 };
 export function Dashboard({ token, admin, expire, logout }: Props) {
+  const [selected, select] = useState<Listing>();
   const api = useMemo(() => client(token, expire), [token, expire]);
   const { pathname } = useLocation();
   const [query, setQuery] = useState("");
@@ -88,7 +90,10 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
                     <p>{item.availableSeats} seats left</p>
                     <footer>
                       <strong>{money(item.ticketPrice)}</strong>
-                      <button disabled={started || !item.availableSeats}>
+                      <button
+                        onClick={() => select(item)}
+                        disabled={started || !item.availableSeats}
+                      >
                         {started
                           ? "Started"
                           : item.availableSeats
@@ -101,6 +106,14 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
               );
             })}
           </div>
+        )}
+        {selected && (
+          <Checkout
+            item={selected}
+            api={api}
+            close={() => select(undefined)}
+            refresh={() => reload((n) => n + 1)}
+          />
         )}
       </main>
     </div>
