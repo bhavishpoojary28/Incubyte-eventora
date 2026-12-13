@@ -193,6 +193,12 @@ function Editor({
                 </select>
               </label>
             )}
+            {draft?.eventCode.startsWith("DEMO-") && (
+              <small>
+                Fictional listing. Create event will publish it to this
+                database.
+              </small>
+            )}
             {category && (
               <div role="img" aria-label={category + " poster"}>
                 <Cover category={category} />
