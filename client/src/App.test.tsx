@@ -493,3 +493,24 @@ test("retain event details and booking when concert photography fails", async ()
   click("Book");
   expect(screen.getByLabelText("Tickets")).toBeTruthy();
 });
+
+test("prepare fictional Hyderabad listings only on explicit admin submission and surface duplicate codes", async () => {
+  const mock = await signInAs("admin");
+  fireEvent.click(screen.getByRole("link", { name: "Manage events" }));
+  await screen.findByRole("button", { name: "New event" });
+  click("New event");
+  enter("Event template", "DEMO-SPICE");
+  expect(screen.getByDisplayValue("Spice Lane Festival (Demo)")).toBeTruthy();
+  expect(screen.getByDisplayValue("Deccan Courtyard, Hyderabad")).toBeTruthy();
+  expect(mock.mock.calls.every(([, o]) => o.method !== "PUT")).toBe(true);
+  mock.mockResolvedValueOnce(
+    reply({ error: "Event code already exists" }, 409),
+  );
+  click("Create event");
+  await screen.findByText("Event code already exists");
+  const [url, opts] = mock.mock.calls.at(-1)!;
+  expect([url, opts.method]).toEqual(["/api/events", "POST"]);
+  const event = JSON.parse(opts.body);
+  expect(event.ticketPrice).toBe(39900);
+  expect(Date.parse(event.startsAt)).toBeGreaterThan(Date.now());
+});
