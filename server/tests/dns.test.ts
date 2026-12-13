@@ -1,4 +1,6 @@
-import { connectDatabase } from "../src/database";
+import child from "node:child_process";
+import resolver from "node:dns";
+import { useAdapterDns, connectDatabase } from "../src/database";
 test("retry SRV resolution only on Windows loopback query refusal", async () => {
   const connect = jest
     .fn()
@@ -27,14 +29,12 @@ test("never retry authentication failures", async () => {
 });
 
 test("read active adapter DNS without loading slow Windows networking cmdlets", () => {
-  const shell = jest
-    .spyOn(require("node:child_process"), "execFileSync")
-    .mockReturnValue("192.0.2.1");
+  const shell = jest.spyOn(child, "execFileSync").mockReturnValue("192.0.2.1");
   const dns = jest
-    .spyOn(require("node:dns"), "setServers")
+    .spyOn(resolver, "setServers")
     .mockImplementation(() => undefined);
   try {
-    require("../src/database").useAdapterDns();
+    useAdapterDns();
     expect(shell.mock.calls[0]?.[1]).toContainEqual(
       expect.stringContaining("GetAllNetworkInterfaces"),
     );

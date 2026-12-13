@@ -2,9 +2,12 @@ import mongoose from "mongoose";
 import { execFileSync } from "node:child_process";
 import { getServers, setServers } from "node:dns";
 import { isIPv4 } from "node:net";
-function useAdapterDns() {
+export function useAdapterDns() {
   const command =
-    "Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway } | ForEach-Object { $_.DNSServer | Where-Object AddressFamily -eq 2 | ForEach-Object ServerAddresses }";
+    "[System.Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces() | " +
+    "Where-Object { $_.OperationalStatus -eq 'Up' -and $_.GetIPProperties().GatewayAddresses.Count } | " +
+    "ForEach-Object { $_.GetIPProperties().DnsAddresses } | " +
+    "ForEach-Object { $_.IPAddressToString }";
   const result = execFileSync(
     "powershell.exe",
     ["-NoProfile", "-NonInteractive", "-Command", command],
