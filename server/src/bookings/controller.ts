@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import { z } from "zod";
-import { reserve } from "./service";
+import { reserve, historyFor } from "./service";
 const bookingBody = z.strictObject({ tickets: z.int().positive() });
 export const bookTickets: RequestHandler<{ id: string }> = async (req, res) => {
   const input = bookingBody.safeParse(req.body);
@@ -22,4 +22,7 @@ export const bookTickets: RequestHandler<{ id: string }> = async (req, res) => {
     return;
   }
   res.status(201).json(booking);
+};
+export const myBookings: RequestHandler = async (_req, res) => {
+  res.json(await historyFor(res.locals.user.id));
 };

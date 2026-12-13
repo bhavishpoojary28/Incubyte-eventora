@@ -1,3 +1,4 @@
+import { bookings } from "./bookings/routes";
 import { TotalOverflow } from "./bookings/service";
 import { BookingConflict } from "./events/service";
 import { authenticate } from "./auth/middleware";
@@ -7,6 +8,7 @@ import { authRouter } from "./auth/routes";
 export function createApp(secret: string) {
   const app = express();
   app.use(express.json());
+  app.use("/api/bookings", authenticate(secret), bookings);
   app.use("/api/events", authenticate(secret), events);
   app.use("/api/auth", authRouter(secret));
   app.use((_req, res) => {
