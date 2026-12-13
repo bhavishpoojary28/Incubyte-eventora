@@ -402,3 +402,27 @@ test("require explicit archival confirmation and display booking conflicts", asy
   click("Confirm deletion");
   await screen.findByText("Event deleted.");
 });
+test("clear a rejected bearer session and handle a retry after a list failure", async () => {
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(reply({ token: token() }))
+    .mockResolvedValueOnce(reply({}, 500))
+    .mockResolvedValueOnce(reply({}, 401));
+  vi.stubGlobal("fetch", fetcher);
+  open();
+  fill();
+  click("Sign in");
+  await screen.findByRole("button", { name: "Retry" });
+  click("Retry");
+  await screen.findByText("Your session expired. Please sign in again.");
+  expect(location.pathname).toBe("/login");
+});
+test("show checkout conflict without a receipt when seats run out", async () => {
+  const mock = await signInAs();
+  click("Book");
+  click("Review booking");
+  mock.mockResolvedValueOnce(reply({ error: "Insufficient seats" }, 409));
+  click("Confirm booking");
+  await screen.findByText("Insufficient seats");
+  expect(screen.queryByText("Booking confirmed")).toBeNull();
+});
