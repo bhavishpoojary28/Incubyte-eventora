@@ -346,6 +346,12 @@ test("create events as an administrator with integer prices and local times", as
   enter("Initial seats", "21");
   click("Create event");
   await screen.findByText("Event created.");
+  await screen.findByRole("button", { name: "Add seats" });
+  click("Add seats");
+  enter("Additional seats", "5");
+  click("Confirm addition");
+  await screen.findByText("Seats added.");
+  expect(screen.queryByText("Event created."), "stale notice").toBeNull();
   expect(
     JSON.parse(
       mock.mock.calls.find(
