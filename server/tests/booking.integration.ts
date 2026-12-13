@@ -182,3 +182,9 @@ test("restore inventory when MongoDB rejects the booking insert", async () => {
   await book(id).expect(201);
   assert.equal((await events().findOne({ _id: id }))?.availableSeats, 3);
 });
+
+test("abort if total price exceeds the safe integer range", async () => {
+  const id = await seed({ ticketPrice: Number.MAX_SAFE_INTEGER });
+  await book(id).expect(409, { error: "Booking total exceeds safe limit" });
+  await unchanged(id);
+});
