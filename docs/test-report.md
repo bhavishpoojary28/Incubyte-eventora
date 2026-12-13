@@ -1,5 +1,66 @@
 # Eventora test report
 
+## Final application checks
+
+The application revision is 09dab0b with browser harness 846b11d. Older sections below
+record earlier milestones. All database tests used disposable MongoDB replica sets.
+No Atlas tests, fixtures or data mutations were used.
+
+- npm test passed six Jest suites with 16 top-level tests including integration wrappers,
+  and one Vitest file with 20 tests. The wrappers also execute child Node tests.
+- npm run typecheck, npm run lint, npm run format:check and npm run build passed.
+  npm audit --omit=dev reported zero known production dependency vulnerabilities.
+- node --import tsx e2e/auth.ts passed in Chrome at 1440, 768, 390 and 320 pixels for
+  authentication. Admin and customer journeys ran at 1440 and 390. The browser created
+  three events, edited metadata, added seats, searched, confirmed two tickets at INR 499.50,
+  checked the INR 999 total, cancelled, checked restoration and archived the events.
+  The harness asserts no horizontal overflow at capture time. An earlier 8-second navigation
+  timeout on login prompted a 30-second allowance and a successful rerun.
+- server/tests/lifecycle.ts checks successful login after restarting the API on the same
+  database. Integration tests include real transaction rollback and competing requests.
+- Run the following from the root with Node 24 to reproduce API integration coverage.
+
+~~~sh
+node --import tsx --test --test-concurrency=1 --experimental-test-coverage "--test-coverage-include=server/src/**/*.ts" server/tests/auth.integration.ts server/tests/events.integration.ts server/tests/booking.integration.ts
+~~~
+
+Node measured 98.17% lines, 93.16% branches and 98.88% functions across the server
+source loaded by those three suites. This excludes unloaded startup code and client code.
+No frontend coverage percentage was measured. Browser checks used Chrome emulation,
+not physical devices. Live credentials and deployment are outside this evidence.
+
+| Behaviour | Red | Green |
+| --- | --- | --- |
+| Login role for navigation | 2b28b18 | 5131247 |
+| Protected discovery | 150d564 | 4a4aba1 |
+| Availability and start cutoff | 2c2d5fd | f700445 |
+| Combined filters | 92c809e | 8040ed5 |
+| Checkout and receipt | ac7395b | 024c176 |
+| History and cancellation | 54d1ac3 | d3484f3 |
+| Event creation | b221cd1 | a8b82c9 |
+| Edit without replacing seats | 7bd1c0a | b2a384a |
+| Seat addition | 60238df | 77879e8 |
+| Archival conflict | 142ca6d | 89b75bf |
+| Windows DNS fallback | 87f37fe | 763473d |
+| Replace stale confirmation | d908cab | 09dab0b |
+
+Commit 1d62fd2 adds regression coverage for retries, expiration and checkout conflicts.
+See [architecture](architecture.md) for implementation details and the [README](../README.md)
+for the manual walkthrough and captures.
+
+## Interview review
+
+1. **Why keep the role in the client?** It controls navigation. The server checks the
+   current database role independently so a modified browser cannot authorize a write.
+2. **How can two customers request the last seat?** Both can read an available seat.
+   The conditional decrement checks availability at write time, so only one can take it.
+3. **Why wrap booking in a transaction?** A failed booking insert must undo the seat
+   decrement. The rollback tests force a write failure and check inventory afterwards.
+4. **Why store the unit price?** An administrator can change future prices. Historical
+   totals must reflect what the customer confirmed at reservation time.
+5. **What prevents double restoration?** Cancellation matches the owner and confirmed
+   status before restoring seats in the same transaction. A repeat cannot match again.
+
 ## Phase 8 frontend authentication at 65f9626
 
 | Behaviour | Red | Green |

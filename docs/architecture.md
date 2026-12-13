@@ -1,5 +1,24 @@
 # Architecture and design decisions
 
+## Customer and administrator journeys
+
+App.tsx selects protected routes. The login response includes the role to choose links.
+Express loads the current role for authorization on every protected request. Changing client
+state cannot grant privileges. Separate route keys prevent customer filters leaking into administration.
+
+Dashboard.tsx loads upcoming events via events.ts. A changed search cancels the old request
+so a late response cannot overwrite newer results. Filters.tsx converts local dates to UTC
+bounds and INR to integer paise. Cover.tsx supplies original decorative artwork.
+Modal.tsx uses a dialog to review quantity and total. Confirmation sends only the ticket
+count. The server calculates the charge snapshot in the reservation transaction. No card
+data or payment service is involved. History.tsx handles cancellation. Manage.tsx separates
+metadata edits from seat increments. Reloading after writes avoids guessing the result of
+concurrent actions. A live countdown check disables booking when a listing reaches its start.
+
+On Windows, database.ts can retry a refused SRV lookup through the adapter DNS servers
+when Node only has loopback resolvers. This affects the process, leaves Windows settings
+unchanged and does not retry invalid credentials. Tests use a separate local replica set.
+
 ## Phase 8 browser authentication
 
 BrowserRouter maps /login and /register to a shared AuthForm. The registration endpoint
@@ -14,9 +33,7 @@ would require a server-side transport change and CSRF controls. Logout clears lo
 A previously copied token can still be valid until its one-hour expiration.
 
 The browser reads exp to schedule the login redirect and checks on focus. Only Express
-verifies the signature and current permissions. The /account route contains no private data.
-When protected data screens arrive, send the bearer token and clear the session on a
-protected API 401, including early server rejection. A login 401 means incorrect credentials.
+verifies the signature and current permissions. The API client sends the bearer token and clears the session on a protected API 401. A login 401 means incorrect credentials.
 
 The UI uses Tailwind utilities and CSS theme tokens, a white form surface, navy typography,
 indigo actions and decorative ticket art. At 820px and below only the form is shown.
@@ -105,14 +122,14 @@ event, so editable descriptive fields are not historical snapshots.
 
 ## Structure and request flow
 
-Use one repository with npm workspaces and strict TypeScript. The planned packages are
+Use one repository with npm workspaces and strict TypeScript. The packages are
 `client/` and `server/`, with browser journeys in `e2e/`. A single Express application
 keeps the transaction boundary local and avoids managing separate services.
 
 - The React client groups pages, components, hooks and API calls by feature. React Router
   controls navigation. The server independently enforces every permission.
 - The server groups routes, validation, controllers, services and Mongoose models under
-  `server/src/modules/{auth,events,bookings}/`. Shared configuration, middleware and
+  `server/src/{auth,events,bookings}/`. Shared configuration, middleware and
   error handling live outside the modules. Add a data access layer only if queries need reuse.
 - `app.ts` builds Express for Supertest. `server.ts` connects to MongoDB and starts listening.
 - A protected request passes through JWT verification, role checks and Zod validation.
@@ -122,7 +139,7 @@ keeps the transaction boundary local and avoids managing separate services.
 
 ## Persistent data
 
-| Collection | Planned fields and constraints |
+| Collection | Fields and constraints |
 | --- | --- |
 | users | ObjectId, name, trimmed lowercase email with unique index, passwordHash, customer or admin role, timestamps |
 | events | ObjectId, trimmed uppercase eventCode with unique index, name, venue, category, startsAt, ticketPrice, availableSeats, deletedAt, timestamps |

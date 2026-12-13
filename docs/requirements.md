@@ -8,7 +8,7 @@ adding the implementation path and actual test, commit or deliverable reference.
 
 All event and booking routes require authentication. Admin permissions are enforced on the server.
 
-| ID | Route or scope | Acceptance criteria and planned evidence |
+| ID | Route or scope | Acceptance criteria and evidence |
 | --- | --- | --- |
 | AUTH1 | POST /api/auth/register | Registration succeeds for valid input and rejects invalid or duplicate users |
 | AUTH2 | POST /api/auth/login | Correct credentials return a token and incorrect credentials fail |
@@ -28,7 +28,11 @@ All event and booking routes require authentication. Admin permissions are enfor
 
 Phase 8 evidence for registration, sign-in and the authentication portion of M5 and M6
 is in client/src/App.test.tsx and e2e/auth.ts. See the [browser results](test-report.md).
-Full UI journeys and final screenshots remain outstanding.
+Dashboard.tsx, Filters.tsx, Modal.tsx, History.tsx and Manage.tsx implement UI1-4.
+See e2e/journeys.ts and the [screenshots](../README.md#screenshots). DB1 is covered by
+server/tests/lifecycle.ts at 7637612 with MongoDB running across Express restarts.
+Live Atlas authentication remains a separate local setup step. See the [final checks](test-report.md)
+for ENG1, M3, M5 and M6. Accessibility evidence covers labels, keyboard use and layout checks only.
 
 Phase 4 evidence for EVT1, EVT2, EVT4, EVT5, INV1 and event permissions under AUTH3
 is in server/src/events and server/tests/events.integration.ts. Phase 5 adds EVT3 and search
@@ -39,29 +43,29 @@ Phase 7 implements BK3 and BK4 in server/src/bookings. The two-identity history,
 price snapshot, owner, cutoff, contention and rollback tests are in
 server/tests/booking.integration.ts. See [Phase 7 evidence](test-report.md).
 
-- [ ] DB1 (A p. 1) Run the REST API against persistent storage and verify records survive restart.
-- [ ] UI1 (A p. 2) React SPA using HTML5, CSS3 and Tailwind. Review responsive layouts, visual quality and usability.
-- [ ] UI2 (A p. 2) Exercise registration, login, upcoming dashboard, search and filters.
-- [ ] UI3 (A p. 2) Select quantity and book. Disable sold-out and started events. Show My Bookings and eligible cancellation controls.
-- [ ] UI4 (A p. 2) Exercise admin creation, updates, deletion and seat additions.
-- [ ] ENG1 (A pp. 2-3) Review readable names, cohesive responsibilities, helpful comments, frequent descriptive commits, test-first history and meaningful coverage.
+- [x] DB1 (A p. 1) Run the REST API against persistent storage and verify records survive restart.
+- [x] UI1 (A p. 2) React SPA using HTML5, CSS3 and Tailwind. Review responsive layouts, visual quality and usability.
+- [x] UI2 (A p. 2) Exercise registration, login, upcoming dashboard, search and filters.
+- [x] UI3 (A p. 2) Select quantity and book. Disable sold-out and started events. Show My Bookings and eligible cancellation controls.
+- [x] UI4 (A p. 2) Exercise admin creation, updates, deletion and seat additions.
+- [x] ENG1 (A pp. 2-3) Review readable names, cohesive responsibilities, helpful comments, frequent descriptive commits, test-first history and meaningful coverage.
 
 ## Additional project commitments (M)
 
 - [x] M1 Strict TypeScript, dependencies, lockfile, lint, formatting and builds for both packages. See root tsconfig.json, package-lock.json, commits 2cc8879 and 1f54a8d and [Phase 2 checks](test-report.md).
-- [x] M2 Verified normalised unique emails, bcrypt hashes, safe responses, JWT expiry, Zod validation, blocked role injection and separate admin provisioning. See server/src/auth, server/tests/auth.integration.ts and [Phase 3 results](test-report.md). AUTH1 and AUTH2 pass. AUTH3 has middleware evidence only until protected routes exist.
-- [ ] M3 Verify database code uniqueness, UTC dates, integer minor units, unit price snapshots and combined search boundaries.
+- [x] M2 Verified normalised unique emails, bcrypt hashes, safe responses, JWT expiry, Zod validation, blocked role injection and separate admin provisioning. See server/src/auth, server/tests/auth.integration.ts and [Phase 3 results](test-report.md). AUTH1 and AUTH2 pass. AUTH3 is exercised in event and booking integration tests.
+- [x] M3 Verify database code uniqueness, UTC dates, integer minor units, unit price snapshots and combined search boundaries.
 - [x] M4 Isolated replica-set tests cover last-seat contention, failed booking rollback, cancellation rollback and concurrent cancellation. See server/tests/booking.integration.ts and Phase 6–7 test results.
-- [ ] M5 Test logout, protected navigation, confirmations, loading, errors, empty states, accessibility and mobile through desktop layouts.
-- [ ] M6 Run independent backend, component and end-to-end tests. Record commands, actual results and coverage. Verify separate Red, Green and meaningful refactor commits.
+- [x] M5 Test logout, protected navigation, confirmations, loading, errors, empty states, accessibility and mobile through desktop layouts.
+- [x] M6 Run independent backend, component and end-to-end tests. Record commands, actual results and coverage. Verify separate Red, Green and meaningful refactor commits.
 
 ## Submission review (A pp. 3-4)
 
 - [ ] SUB1 Confirm original work, a fresh repository and first commit after receipt. Reuse of an earlier kata or copied code risks rejection.
-- [ ] SUB2 Verify each assisted commit credits the actual tools after two empty lines. For Codex use `Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>`.
+- [x] SUB2 Verify each assisted commit credits the actual tools after two empty lines. For Codex use `Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>`.
 - [ ] SUB3 Include every session in root `prompts/` as original exports or public share links. If a tool cannot save or export, include a complete verbatim copy and name the tool. Only redact credentials, personal information and local paths. Edited or summarised history risks rejection.
 - [ ] SUB4 Check README overview, local setup and startup for both packages, final screenshots, and exact heading `My AI Usage` with tools, use and personal reflection. Prepare to discuss AI assistance.
-- [ ] SUB5 Include a test report backed by real executions.
+- [x] SUB5 Include a test report backed by real executions.
 - [ ] SUB6 After explicit approval, provide a public GitHub link or commit all intended files, create a bundle with `git bundle create <your-full-name>.bundle --all`, verify with `git bundle verify <your-full-name>.bundle` and upload via the assessment channel. Replace the filename placeholder first. The PDF shows an upload placeholder.
 
 Optional extra credit is a live deployment link. Deployment requires separate approval.

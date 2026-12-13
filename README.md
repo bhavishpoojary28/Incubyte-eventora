@@ -1,11 +1,8 @@
 # Eventora
 
-Eventora is a planned event ticket booking application for the Incubyte TDD kata.
-Customers will discover upcoming events, book tickets and cancel eligible bookings.
-Administrators will manage events and inventory.
-
-**Phase 8 includes registration, sign-in, a protected account screen and logout.**
-All eleven backend endpoints are implemented. Event, booking and admin screens are pending.
+Eventora is a responsive event ticket booking application for the Incubyte TDD kata.
+Customers can find upcoming events, review a quantity and total, confirm tickets and cancel eligible bookings.
+Administrators can create, edit and archive events and add seats. Checkout records a reservation without collecting payment information or charging money.
 
 ## Features and API
 
@@ -17,7 +14,7 @@ Send JSON to the following public endpoints.
 | Method and path | Body | Response |
 | --- | --- | --- |
 | POST /api/auth/register | name, email, password | 201 with id, name, email and role. Duplicate email returns 409 |
-| POST /api/auth/login | email, password | 200 with token. Incorrect credentials return 401 |
+| POST /api/auth/login | email, password | 200 with token and role. Incorrect credentials return 401 |
 
 Invalid bodies return 400. Use a nonblank name of up to 100 characters, a valid email
 and a password of at least 8 characters and at most 72 UTF-8 bytes. Extra keys including
@@ -137,7 +134,7 @@ inventory transactions, trade-offs and development sequence.
 
 The planning environment had Node.js 24.18.0, npm 11.16.0 and Git 2.53.0.windows.1.
 Run `npm ci` from the repository root using Node 24 and npm 11. For local API use,
-prepare a dedicated MongoDB Atlas development database or a persistent local MongoDB instance.
+prepare a dedicated MongoDB Atlas development database or a persistent local MongoDB replica set. Transactions require replica set support. For Atlas, use the database username and password, encode special characters in credentials, specify the application database and allow your development IP. Replace all template fields including angle brackets.
 
 ## Environment variables
 
@@ -194,13 +191,18 @@ launches a temporary single-node MongoDB 8.0.12 replica set and may download the
 on first use. It supplies its own local URI. No Atlas account is needed for tests.
 Use `npm run typecheck`, `npm run lint` and `npm run format:check` for static checks.
 See the [test report](docs/test-report.md). Run `node --import tsx e2e/auth.ts`
-from the root with Google Chrome installed to check the authentication flow. This launches
-an isolated replica set, Express and Vite and saves empty-form captures in playwright-report.
+from the root with Google Chrome installed to check authentication, administration, discovery, checkout and cancellation. This launches
+an isolated replica set, Express and Vite and saves screenshots in playwright-report.
 No running development services or private environment files are needed for this test.
 
 ### Browser sessions
 
-Open /register to create a customer, /login to sign in and /account to sign out.
+Open /register to create a customer and /login to sign in. An empty database has no events.
+On a dedicated development database, provision an administrator using the instructions above.
+In Manage events (/admin), create a future event with a price in rupees and two seats.
+Sign in as a customer in a separate tab. In Discover (/account), search by venue and book both seats.
+Check the receipt and sold-out state, then cancel from My bookings (/bookings).
+The cancelled entry remains visible. Return to Discover to check both seats are available again.
 The token lives in React memory for the current page. Signing out, refreshing or closing
 the tab clears it. Expiration returns the user to sign-in. See [session design](docs/architecture.md).
 
@@ -219,13 +221,23 @@ Record real test outcomes against the checklist IDs as work progresses.
 
 ## Screenshots
 
-Phase 8 browser captures show [desktop login](docs/screenshots/login-desktop.png)
-and [mobile registration](docs/screenshots/register-mobile.png). Dashboard captures are pending.
+![Desktop event discovery](docs/screenshots/discover1440.png)
+
+| Screen | Desktop | Mobile |
+| --- | --- | --- |
+| Access | [Sign in](docs/screenshots/login-desktop.png) | [Register](docs/screenshots/register-mobile.png) |
+| Events | [Discover](docs/screenshots/discover1440.png) | [Discover](docs/screenshots/discover390.png) |
+| Checkout | [Review](docs/screenshots/checkout1440.png) | [Review](docs/screenshots/checkout390.png) |
+| History | [Bookings](docs/screenshots/history1440.png) | [Bookings](docs/screenshots/history390.png) |
+| Administration | [Manage](docs/screenshots/admin1440.png) | [Manage](docs/screenshots/admin390.png) |
 
 ## Known limitations
 
-Atlas connectivity, persistence across restarts and signal delivery remain unverified.
-Booking rollback has been tested on a temporary replica set.
+Atlas authentication is pending local credential configuration. The isolated restart test keeps
+MongoDB running while Express reconnects. It does not simulate host failure or OS signal delivery.
+Inventory can change before confirmation. The receipt shows the server's committed price.
+After an interrupted confirmation, check My bookings before retrying because separate requests
+can create separate reservations. The application uses INR and browser-local calendar dates.
 
 ## My AI Usage
 
@@ -245,6 +257,11 @@ In Phase 4 Codex wrote event integration tests, implemented the event API and re
 database operations into a service. The inventory test simulates a booking decrement.
 In Phase 3 Codex wrote and ran authentication tests, implemented account creation, login,
 JWT checks and administrator provisioning, then consolidated the shared account creation logic.
+
+Codex also implemented the dashboards, filters, checkout, booking history and administrator dialogs,
+ran browser journeys and reviewed the captures. The review found duplicate feedback after consecutive
+admin actions. A failing test reproduced it and a shared confirmation state fixed it.
+Codex also investigated DNS resolution and added an isolated persistence check.
 
 The author's personal reflection is pending. The root `prompts/` directory is reserved for
 complete original histories or public share links. No conversation evidence has been added yet.
