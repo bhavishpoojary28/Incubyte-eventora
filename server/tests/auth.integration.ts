@@ -76,3 +76,13 @@ test("reject public role injection", async () => {
   await register({ ...user, role: "admin" }).expect(400);
   assert.equal(await users().countDocuments(), 0);
 });
+
+test("refuse unknown emails and wrong passwords identically", async () => {
+  await register().expect(201);
+  for (const fields of [
+    { email: "unknown@example.org", password: user.password },
+    { email, password: "incorrect-password" },
+  ])
+    await login(fields).expect(401, { error: "Invalid credentials" });
+  await login({ email: "bad" }).expect(400);
+});
