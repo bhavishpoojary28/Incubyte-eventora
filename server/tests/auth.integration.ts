@@ -134,3 +134,19 @@ test("require valid unexpired bearer identity", async () => {
     .set("Authorization", "Bearer " + token)
     .expect(401);
 });
+
+test("restrict admin operations to the current admin role", async () => {
+  await register().expect(201);
+  const {
+    body: { token },
+  } = await login().expect(200);
+  const access = () =>
+    request(probe)
+      .get("/admin")
+      .set("Authorization", "Bearer " + token);
+  await access().expect(403);
+  await users().updateOne({ email }, { $set: { role: "admin" } });
+  await access().expect(204);
+  await users().updateOne({ email }, { $set: { role: "customer" } });
+  await access().expect(403);
+});
