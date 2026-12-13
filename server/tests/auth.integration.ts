@@ -71,3 +71,8 @@ test("reject malformed registration without writes", async () => {
     await register({ ...user, ...fields }).expect(400);
   assert.equal(await users().countDocuments(), 0);
 });
+
+test("reject public role injection", async () => {
+  await register({ ...user, role: "admin" }).expect(400);
+  assert.equal(await users().countDocuments(), 0);
+});
