@@ -45,6 +45,12 @@ export function upcoming(filters: z.infer<typeof searchQuery> = {}) {
   return Event.find({
     ...(filters.venue && { venue: literal(filters.venue) }),
     ...(filters.category && { category: literal(filters.category, true) }),
+    ...((filters.minPrice !== undefined || filters.maxPrice !== undefined) && {
+      ticketPrice: {
+        ...(filters.minPrice !== undefined && { $gte: filters.minPrice }),
+        ...(filters.maxPrice !== undefined && { $lte: filters.maxPrice }),
+      },
+    }),
     ...(filters.name && { name: literal(filters.name) }),
     deletedAt: null,
     startsAt: { $gt: new Date() },

@@ -15,8 +15,23 @@ export const details = z.strictObject({
 export const creation = details.extend({ availableSeats: quantity });
 export const addition = z.strictObject({ seats: z.int().positive() });
 const term = text.refine((value) => !value.includes("\0")).optional();
-export const searchQuery = z.strictObject({
-  venue: term,
-  category: term,
-  name: term,
-});
+const price = z
+  .string()
+  .regex(/^\d+$/)
+  .transform(Number)
+  .pipe(quantity)
+  .optional();
+export const searchQuery = z
+  .strictObject({
+    venue: term,
+    minPrice: price,
+    maxPrice: price,
+    category: term,
+    name: term,
+  })
+  .refine(
+    (q) =>
+      q.minPrice === undefined ||
+      q.maxPrice === undefined ||
+      q.minPrice <= q.maxPrice,
+  );
