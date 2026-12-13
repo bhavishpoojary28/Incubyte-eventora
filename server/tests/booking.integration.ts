@@ -96,3 +96,25 @@ test("confirm tickets for the authenticated user and decrement inventory", async
   );
   assert.equal((await events().findOne({ _id: id }))?.availableSeats, 3);
 });
+
+test("reject nonpositive, fractional, missing, unsafe and nonnumeric quantities", async () => {
+  const id = await seed();
+  for (const data of [
+    { tickets: 0 },
+    { tickets: -1 },
+    { tickets: 1.5 },
+    {},
+    { tickets: "2" },
+    { tickets: true },
+    { tickets: null },
+    { tickets: [1] },
+    { tickets: Number.MAX_SAFE_INTEGER + 1 },
+    { tickets: 1, userId: "other" },
+    { tickets: 1, unitPrice: 1 },
+  ]) {
+    await book(id, data).expect(400, {
+      error: "Tickets must be a positive integer",
+    });
+    await unchanged(id);
+  }
+});
