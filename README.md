@@ -4,8 +4,8 @@ Eventora is a planned event ticket booking application for the Incubyte TDD kata
 Customers will discover upcoming events, book tickets and cancel eligible bookings.
 Administrators will manage events and inventory.
 
-**Phase 5 provides authentication, event management and event search APIs.**
-The client displays an Eventora heading. Booking workflows and frontend screens are pending.
+**Phase 6 provides authentication, event management, search and ticket booking APIs.**
+The client displays an Eventora heading. Booking history, cancellation and frontend screens are pending.
 
 ## Features and API
 
@@ -39,6 +39,7 @@ deletion. A standalone local server cannot execute these transactions.
 | PUT /api/events/:id | Admin | 200 with updated event. Send all metadata fields and omit availableSeats |
 | DELETE /api/events/:id | Admin | 204 without body. Archives the event |
 | POST /api/events/:id/add-seats | Admin | 200 with updated event. Send `{"seats":50}` |
+| POST /api/events/:id/book | Any authenticated user | 201 with confirmed booking. Send `{"tickets":2}` |
 
 Example creation body
 
@@ -89,6 +90,18 @@ events and starts at or before the current time. Sold-out events remain visible.
 Without filters the result matches the upcoming list. Results sort by startsAt then _id
 ascending. No matches return HTTP 200 with an empty array. Unknown or repeated keys,
 invalid values and inverted ranges return HTTP 400 with `{"error":"Invalid search filters"}`.
+
+### Booking tickets
+
+Use an active future event's _id and send JSON containing only a positive safe integer
+ticket count. The server takes userId from the verified identity. A successful response
+includes _id, userId, eventId, tickets, unitPrice, totalPrice, bookedAt and status.
+Prices are snapshots in paise. No payment is processed.
+
+Invalid bodies or IDs return 400, missing authentication returns 401, and missing or
+archived events return 404. A started event, insufficient inventory or unsafe total
+returns 409. A failed insert aborts the seat decrement. Use a replica set for booking.
+Each POST is a separate order. Avoid blindly retrying a request after losing the response.
 
 ## Technology stack
 
@@ -180,7 +193,8 @@ Pending a working application.
 
 ## Known limitations
 
-Atlas connectivity, persistent records, transaction rollback and signal delivery remain unverified.
+Atlas connectivity, persistence across restarts and signal delivery remain unverified.
+Booking rollback has been tested on a temporary replica set.
 
 ## My AI Usage
 
@@ -188,6 +202,8 @@ OpenAI Codex reviewed the assessment, inspected the environment, compared requir
 drafted the design and checklist, and prepared the initial Git repository and documentation.
 In Phase 2 Codex configured both workspaces, wrote and ran tests, implemented startup and
 shutdown, and moved the driver lifecycle check to a child Node process after a Jest handshake failure.
+In Phase 6 Codex implemented booking, tested simultaneous HTTP requests and forced MongoDB
+insert rejection on an isolated replica set to verify rollback.
 In Phase 5 Codex added and tested search filters and compared MongoDB execution plans
 on synthetic data. The price index experiment informed the decision to keep the existing indexes.
 In Phase 4 Codex wrote event integration tests, implemented the event API and refactored

@@ -1,5 +1,40 @@
 # Eventora test report
 
+## Phase 6 ticket booking at 5efb0f2
+
+| Behaviour | Red | Green |
+| --- | --- | --- |
+| Confirmed booking, identity and seat reduction | 233f282 | 05e00e2 |
+| Strict positive integer input | 2765434 | ad65639 |
+| Historical price and total | 3a373e6 | a81a2ec |
+| Last-seat contention | c3bc724 | 0936a20 |
+| Started event rejection | 288bd85 | 74fd3d3 |
+| Database insert failure rollback | 53327d7 | 40ea694 |
+| Unsafe total rollback | b485b92 | 1363d7a |
+
+Each Red run observed one failed case. Regression commit 3dd9679 fixed the clock
+for the exact start test and expanded coverage of invalid IDs, excessive quantities,
+free tickets, archival and whole-order races. The database was real throughout.
+
+Supertest sent parallel authenticated requests to Express backed by a temporary
+MongoDB 8.0.12 single-node replica set. For five seats, twelve single-ticket requests
+gave five 201 responses, seven 409 responses and zero seats. Stored booking IDs matched
+the successful responses. Six two-ticket requests gave two confirmations, four conflicts
+and one seat left. The archive race checked that only one operation could succeed.
+
+A temporary MongoDB collection validator rejected the insert after the decrement.
+Before transaction support the inventory assertion failed. Afterward HTTP 500 left
+five seats and no bookings. Removing the validator allowed a two-ticket booking.
+These tests cover local contention and rollback, not distributed failover or client retries.
+
+All 11 native cases passed. npm test passed 14 Jest tests across 5 suites (including
+the booking wrapper) and 1 Vitest test. Type checks, lint, formatting checks and both
+builds passed. Booking-only coverage was 100% lines, 91.23% branches and 100% functions.
+
+```powershell
+node --import tsx --test --experimental-test-coverage "--test-coverage-include=server/src/bookings/*.ts" server/tests/booking.integration.ts
+```
+
 ## Phase 5 search at 947a161
 
 | Behaviour | Red | Green |

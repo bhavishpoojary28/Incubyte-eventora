@@ -1,5 +1,22 @@
 # Architecture and design decisions
 
+## Phase 6 ticket reservation
+
+The event router authenticates the caller and validates the event ID. The booking
+controller accepts only tickets. The service waits for the booking model to initialise
+before opening a transaction. Each attempt takes a fresh server timestamp. A single
+findOneAndUpdate requires a live event, startsAt strictly after that timestamp and
+availableSeats at least equal to the requested count. It decrements using $inc and
+returns the event's original price. A failed match triggers a same-session lookup
+only to distinguish a missing event from a booking conflict.
+
+Both the decrement and the confirmed booking insert use the same session. An unsafe
+total or failed insert throws, aborting the transaction. The controller returns 201
+after commit. Mongoose can retry transient transaction conflicts, so the callback
+performs no external side effects. A new HTTP request is still a separate purchase.
+The booking index on eventId and status supports confirmed-booking checks on event
+changes. Cancellation and cancelledAt remain planned.
+
 ## Phase 5 search and index evaluation
 
 The router passes only validated filters into the shared upcoming-event query. Escaping
@@ -40,7 +57,7 @@ PUT sets validated metadata only. The separate seat operation increments the cur
 atomically with a safe-integer ceiling. Neither operation writes a stale inventory snapshot.
 Deletion and editing read the current event inside a transaction. Before archiving or changing
 the start time, the service checks bookings by ObjectId eventId and confirmed status in the
-same session. A future booking transaction must also write the same event document so
+same session. The booking transaction also writes the same event document so
 concurrent changes conflict and can be retried. A booking insert alone would bypass that
 coordination. Archived events retain their IDs and codes. Booking history references the
 event, so editable descriptive fields are not historical snapshots.
