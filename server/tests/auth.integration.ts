@@ -86,3 +86,16 @@ test("refuse unknown emails and wrong passwords identically", async () => {
     await login(fields).expect(401, { error: "Invalid credentials" });
   await login({ email: "bad" }).expect(400);
 });
+
+test("issue a one hour signed token on valid login", async () => {
+  await register().expect(201);
+  const { body } = await login({
+    email: user.email,
+    password: user.password,
+  }).expect(200);
+  assert.deepEqual(Object.keys(body), ["token"]);
+  const claims = jwt.verify(body.token, secret) as jwt.JwtPayload;
+  assert.equal(claims.sub, (await users().findOne({ email }))!._id.toString());
+  assert.equal(claims.exp! - claims.iat!, 3600);
+  assert.deepEqual(Object.keys(claims).sort(), ["exp", "iat", "sub"]);
+});
