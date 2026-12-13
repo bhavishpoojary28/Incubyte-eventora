@@ -6,9 +6,9 @@ export const credentials = z.object({
     .min(8)
     .refine((p) => Buffer.byteLength(p) <= 72),
 });
-export const registration = credentials.extend({
-  name: z.string().trim().min(1).max(100),
-});
+export const registration = credentials
+  .extend({ name: z.string().trim().min(1).max(100) })
+  .strict();
 import { Router } from "express";
 import { register } from "./service";
 export function authRouter(_secret?: string) {
