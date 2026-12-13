@@ -73,3 +73,14 @@ events.post("/:id/add-seats", requireAdmin, async (req, res) => {
   }
   res.json(saved);
 });
+events.delete("/:id", requireAdmin, async (req, res) => {
+  const saved = await Event.findOneAndUpdate(
+    { _id: req.params.id, deletedAt: null },
+    { $set: { deletedAt: new Date() } },
+  );
+  if (!saved) {
+    res.status(404).json({ error: "Event not found" });
+    return;
+  }
+  res.sendStatus(204);
+});
