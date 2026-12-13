@@ -77,6 +77,7 @@ export async function journeys(browser: Browser, base: string) {
     await see("Midnight Jazz");
     await shot("discover");
     await fill("Event name", "Jazz");
+    await page.getByText("More filters", { exact: true }).click();
     await fill("Category", "Music");
     await click("Search");
     await page.getByText("Sunset Trail").waitFor({ state: "hidden" });

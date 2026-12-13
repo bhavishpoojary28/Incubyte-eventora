@@ -1,12 +1,18 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 export function paise(value: string) {
   if (!/^\d+(\.\d{1,2})?$/.test(value)) return NaN;
   const [whole, fraction = ""] = value.split(".");
   const n = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
   return Number.isSafeInteger(n) ? n : NaN;
 }
-export function Filters({ apply }: { apply: (s: string) => void }) {
+export function Filters({
+  apply,
+}: {
+  apply: (s: string, city: string) => void;
+}) {
   const [error, setError] = useState("");
+  const category = useRef<HTMLInputElement>(null);
+  const [active, setActive] = useState("");
   function search(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const query = new URLSearchParams();
@@ -39,7 +45,11 @@ export function Filters({ apply }: { apply: (s: string) => void }) {
     )
       return setError("Choose an end date on or after the start.");
     setError("");
-    apply(query.toString());
+    const city = String(new FormData(e.currentTarget).get("city") ?? "");
+    query.delete("city");
+    if (city && !query.has("venue")) query.set("venue", city);
+    setActive(query.get("category") ?? "");
+    apply(query.toString(), city);
   }
   return (
     <form
@@ -47,45 +57,101 @@ export function Filters({ apply }: { apply: (s: string) => void }) {
       onSubmit={search}
       onReset={() => {
         setError("");
-        apply("");
+        setActive("");
+        apply("", "");
       }}
     >
       <div className="searchline">
-        <label>
-          Event name
-          <input name="name" placeholder="Search events" maxLength={200} />
-        </label>
-        <label>
-          Venue
-          <input name="venue" placeholder="Any venue" maxLength={200} />
-        </label>
-        <label>
-          Category
-          <input name="category" placeholder="Any category" maxLength={200} />
-        </label>
+        <select
+          aria-label="City"
+          name="city"
+          onChange={(e) => e.currentTarget.form?.requestSubmit()}
+        >
+          <option value="">All cities</option>
+          {[
+            "Mumbai",
+            "Bengaluru",
+            "Delhi",
+            "Hyderabad",
+            "Chennai",
+            "Pune",
+            "Goa",
+            "Kochi",
+          ].map((city) => (
+            <option key={city}>{city}</option>
+          ))}
+        </select>
+        <input
+          type="search"
+          aria-label="Event name"
+          name="name"
+          placeholder="Search for events"
+          maxLength={200}
+        />
         <button>Search</button>
-      </div>
-      <div className="range">
-        <label>
-          From
-          <input type="date" name="startDate" />
-        </label>
-        <label>
-          To
-          <input type="date" name="endDate" />
-        </label>
-        <label>
-          Min price (INR)
-          <input name="minPrice" inputMode="decimal" placeholder="0" />
-        </label>
-        <label>
-          Max price (INR)
-          <input name="maxPrice" inputMode="decimal" placeholder="Any" />
-        </label>
         <button type="reset" className="quiet">
           Clear filters
         </button>
       </div>
+      <div className="genres" role="group" aria-label="Browse categories">
+        {[
+          "",
+          "Music",
+          "Conference",
+          "Comedy",
+          "Food",
+          "Film",
+          "Art",
+          "Sports",
+          "Outdoors",
+        ].map((k) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={active.toLowerCase() === k.toLowerCase()}
+            onClick={(e) => {
+              if (category.current) category.current.value = k;
+              e.currentTarget.form?.requestSubmit();
+            }}
+          >
+            {k || "All events"}
+          </button>
+        ))}
+      </div>
+      <details>
+        <summary>More filters</summary>
+        <div className="range">
+          <label>
+            Venue
+            <input name="venue" placeholder="Any venue" maxLength={200} />
+          </label>
+          <label>
+            Category
+            <input
+              ref={category}
+              name="category"
+              placeholder="Any category"
+              maxLength={200}
+            />
+          </label>
+          <label>
+            From
+            <input type="date" name="startDate" />
+          </label>
+          <label>
+            To
+            <input type="date" name="endDate" />
+          </label>
+          <label>
+            Min price (INR)
+            <input name="minPrice" inputMode="decimal" placeholder="0" />
+          </label>
+          <label>
+            Max price (INR)
+            <input name="maxPrice" inputMode="decimal" placeholder="Any" />
+          </label>
+        </div>
+      </details>
       {error && <p role="alert">{error}</p>}
     </form>
   );

@@ -18,6 +18,7 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
   const [notice, setNotice] = useState("");
   const api = useMemo(() => client(token, expire), [token, expire]);
   const { pathname } = useLocation();
+  const [city, setCity] = useState("");
   const [query, setQuery] = useState("");
   const [revision, reload] = useState(0);
   const [rows, setRows] = useState<Listing[]>([]);
@@ -50,6 +51,11 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
       });
     return () => abort.abort();
   }, [api, query, revision, pathname]);
+  const visible = city
+    ? rows.filter((item) =>
+        item.venue.toLowerCase().includes(city.toLowerCase()),
+      )
+    : rows;
   return (
     <div className="workspace">
       <header>
@@ -62,6 +68,17 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
           </nav>
           <button onClick={logout}>Log out</button>
         </div>
+        {pathname === "/account" && (
+          <div className="wrap discovery">
+            <Filters
+              apply={(q, c) => {
+                setCity(c);
+                setQuery(q);
+                reload((n) => n + 1);
+              }}
+            />
+          </div>
+        )}
       </header>
       <main className="wrap">
         {pathname === "/bookings" ? (
@@ -86,14 +103,7 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
                   reload((n) => n + 1);
                 }}
               />
-            ) : (
-              <Filters
-                apply={(q) => {
-                  setQuery(q);
-                  reload((n) => n + 1);
-                }}
-              />
-            )}
+            ) : null}
             {notice && <p role="status">{notice}</p>}
             {loading ? (
               <p role="status">Loading events...</p>
@@ -102,11 +112,11 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
                 {error}
                 <button onClick={() => reload((n) => n + 1)}>Retry</button>
               </div>
-            ) : !rows.length ? (
+            ) : !visible.length ? (
               <p>No events found.</p>
             ) : (
               <div className="cards">
-                {rows.map((item) => {
+                {visible.map((item) => {
                   const started = Date.parse(item.startsAt) <= now;
                   return (
                     <article key={item._id}>
