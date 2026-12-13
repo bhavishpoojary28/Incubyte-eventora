@@ -1,9 +1,8 @@
-import mongoose from "mongoose";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { MongoMemoryReplSet } from "mongodb-memory-server-core";
 import request from "supertest";
-import { start } from "../src/runtime";
 import { createApp } from "../src/app";
-
 test("unknown routes return JSON without requiring a database", async () => {
   await request(createApp())
     .get("/missing")
@@ -15,19 +14,19 @@ test("startup connects to an isolated replica set and shutdown releases both res
     replSet: { count: 1 },
   });
   try {
-    const runtime = await start(0, replica.getUri("eventora_test"));
-    try {
-      expect(runtime.server.listening).toBe(true);
-      expect(mongoose.connection.readyState).toBe(1);
-      const hello = await mongoose.connection.db!.admin().command({ hello: 1 });
-      expect(hello.setName).toBeTruthy();
-    } finally {
-      await runtime.stop();
-    }
-    expect(runtime.server.listening).toBe(false);
-    expect(mongoose.connection.readyState).toBe(0);
+    // Run the driver in the same Node environment as production, outside Jest's VM.
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      [
+        "--import",
+        "tsx",
+        "tests/lifecycle.ts",
+        replica.getUri("eventora_test"),
+      ],
+      { timeout: 25000 },
+    );
+    expect(stdout.trim()).toBe("lifecycle verified");
   } finally {
-    await mongoose.disconnect();
     await replica.stop();
   }
 });
