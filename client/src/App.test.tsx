@@ -173,3 +173,22 @@ test("reveal and conceal password without submitting", async () => {
     "password",
   );
 });
+
+test("handle offline and malformed login responses without exposing raw errors", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockRejectedValueOnce(new Error("raw diagnostic"))
+      .mockResolvedValueOnce(reply({ token: "bad" })),
+  );
+  open();
+  fill();
+  click("Sign in");
+  expect((await screen.findByRole("alert")).textContent).toBe(
+    "Connection failed. Please try again.",
+  );
+  click("Sign in");
+  await screen.findByText("Invalid server response. Please sign in again.");
+  expect(location.pathname).toBe("/login");
+});
