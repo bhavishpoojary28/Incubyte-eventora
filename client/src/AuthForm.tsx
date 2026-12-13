@@ -1,5 +1,5 @@
 import { authenticate, AuthError } from "./api";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Field, Button } from "./ui";
 export function AuthForm({
@@ -11,6 +11,8 @@ export function AuthForm({
   notice?: string;
   onLogin: (token: string) => void;
 }) {
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
   const navigate = useNavigate();
   const location = useLocation();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -33,15 +35,25 @@ export function AuthForm({
       problems.password = "Use at least 8 characters and at most 72 bytes.";
     setErrors(problems);
     if (Object.keys(problems).length) return;
+    const request = new AbortController();
+    pending.current = request;
     setBusy(true);
     try {
       if (register) {
-        await authenticate("register", { email, password, name });
+        await authenticate(request.signal, "register", {
+          email,
+          password,
+          name,
+        });
+        if (request.signal.aborted) return;
         navigate("/login", { replace: true, state: { created: true } });
         return;
       }
-      const data = await authenticate("login", { email, password });
-      onLogin(data.token);
+      const data = await authenticate(request.signal, "login", {
+        email,
+        password,
+      });
+      if (!request.signal.aborted) onLogin(data.token);
     } catch (error) {
       setFailure(
         error instanceof AuthError

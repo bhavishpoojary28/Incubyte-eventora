@@ -1,5 +1,6 @@
 export class AuthError extends Error {}
 export async function authenticate(
+  signal: AbortSignal,
   action: "login" | "register",
   body: { email: string; password: string; name?: string },
 ) {
@@ -7,7 +8,7 @@ export async function authenticate(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
   });
   if (!response.ok) {
     if (response.status === 401)
