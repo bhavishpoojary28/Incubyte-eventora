@@ -387,3 +387,18 @@ test("increase inventory through the dedicated seat operation", async () => {
     ),
   ).toBe(true);
 });
+
+test("require explicit archival confirmation and display booking conflicts", async () => {
+  const mock = await signInAs("admin");
+  fireEvent.click(screen.getByRole("link", { name: "Manage events" }));
+  await screen.findByRole("button", { name: "Delete" });
+  click("Delete");
+  mock.mockResolvedValueOnce(
+    reply({ error: "Event has confirmed bookings" }, 409),
+  );
+  click("Confirm deletion");
+  await screen.findByText("Event has confirmed bookings");
+  mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+  click("Confirm deletion");
+  await screen.findByText("Event deleted.");
+});
