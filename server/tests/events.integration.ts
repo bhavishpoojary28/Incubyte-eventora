@@ -214,3 +214,35 @@ test("archive events while retaining cancelled bookings and reserved codes", asy
   assert.equal((await bookings().findOne({ eventId }))?.totalPrice, 50000);
   await create().expect(409);
 });
+
+test("protect confirmed bookings from deletion and rescheduling", async () => {
+  const {
+    body: { _id },
+  } = await create().expect(201);
+  const eventId = new Types.ObjectId(_id);
+  await bookings().insertOne({
+    eventId,
+    status: "confirmed",
+    totalPrice: 50000,
+  });
+  const target = url + "/" + _id;
+  await api
+    .delete(target)
+    .set("Authorization", admin)
+    .expect(409, { error: "Event has confirmed bookings" });
+  await api
+    .put(target)
+    .set("Authorization", admin)
+    .send({ ...details, startsAt: "2098-01-01T00:00:00Z" })
+    .expect(409);
+  await api
+    .put(target)
+    .set("Authorization", admin)
+    .send({ ...details, ticketPrice: 60000 })
+    .expect(200);
+  assert.equal((await bookings().findOne({ eventId }))?.totalPrice, 50000);
+  assert.equal(
+    (await events().findOne({ _id: eventId }))?.startsAt.toISOString(),
+    "2099-04-02T12:30:00.000Z",
+  );
+});
