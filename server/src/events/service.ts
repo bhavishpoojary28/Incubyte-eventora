@@ -41,23 +41,23 @@ function literal(value: string, exact = false) {
   const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(exact ? "^" + escaped + "$" : escaped, "i");
 }
+function inclusiveBounds<T>(min?: T, max?: T) {
+  return {
+    ...(min !== undefined && { $gte: min }),
+    ...(max !== undefined && { $lte: max }),
+  };
+}
 export function upcoming(filters: z.infer<typeof searchQuery> = {}) {
+  const { name, venue, category, minPrice, maxPrice, startDate, endDate } =
+    filters;
+  const hasPrice = minPrice !== undefined || maxPrice !== undefined;
   return Event.find({
-    ...(filters.venue && { venue: literal(filters.venue) }),
-    ...(filters.category && { category: literal(filters.category, true) }),
-    ...((filters.minPrice !== undefined || filters.maxPrice !== undefined) && {
-      ticketPrice: {
-        ...(filters.minPrice !== undefined && { $gte: filters.minPrice }),
-        ...(filters.maxPrice !== undefined && { $lte: filters.maxPrice }),
-      },
-    }),
-    ...(filters.name && { name: literal(filters.name) }),
     deletedAt: null,
-    startsAt: {
-      $gt: new Date(),
-      ...(filters.startDate && { $gte: filters.startDate }),
-      ...(filters.endDate && { $lte: filters.endDate }),
-    },
+    startsAt: { $gt: new Date(), ...inclusiveBounds(startDate, endDate) },
+    ...(name && { name: literal(name) }),
+    ...(venue && { venue: literal(venue) }),
+    ...(category && { category: literal(category, true) }),
+    ...(hasPrice && { ticketPrice: inclusiveBounds(minPrice, maxPrice) }),
   }).sort({ startsAt: 1, _id: 1 });
 }
 export async function addSeats(id: string, seats: number) {
