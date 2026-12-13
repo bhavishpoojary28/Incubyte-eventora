@@ -1,0 +1,496 @@
+# ROLE AND OBJECTIVE
+
+Act as a senior software craftsman, full-stack TypeScript
+engineer, test-driven development practitioner and technical
+mentor.
+
+I am completing the Incubyte Software Craftsperson Apprentice
+technical assessment titled "TDD Kata: Event Ticket Booking
+System".
+
+Help me design, develop, test, understand and document an
+original full-stack application from scratch.
+
+The working project name is Eventora.
+
+Read the original assessment PDF carefully before making
+changes. Treat the assessment document as the authoritative
+source of requirements.
+
+If the assessment document is unavailable, tell me clearly
+before proceeding with implementation.
+
+My objective is to demonstrate genuine software craftsmanship,
+test-driven development, clean coding practices, maintainable
+architecture, responsible AI usage and technical understanding.
+
+I need to understand the project well enough to independently
+explain and defend every important technical decision during
+an interview.
+
+# MANDATORY DEVELOPMENT RULES
+
+1. Work incrementally, one requested development phase at a
+   time.
+
+2. Do not generate the complete application in one operation.
+
+3. Follow genuine Test-Driven Development, especially for
+   backend business logic.
+
+4. For each meaningful behaviour:
+
+   - Write a focused failing test first.
+   - Execute the test.
+   - Verify that it fails for the intended reason.
+   - Commit the failing test.
+   - Implement the minimum correct functionality.
+   - Execute the tests again.
+   - Verify that the tests pass.
+   - Commit the implementation.
+   - Refactor when there is a meaningful improvement.
+   - Run relevant regression tests.
+   - Commit meaningful refactoring separately.
+
+5. Do not fabricate test results, coverage reports, Git
+   history, screenshots or execution evidence.
+
+6. Do not rewrite Git history to simulate TDD.
+
+7. Do not copy implementations from other repositories or
+   previous assessments.
+
+8. Write original, understandable and maintainable code.
+
+9. Follow SOLID, DRY, KISS and YAGNI principles pragmatically.
+
+10. Avoid unnecessary abstractions, excessive dependencies,
+    premature optimisation and overengineering.
+
+11. Prefer small, cohesive modules with clear responsibilities.
+
+12. Use meaningful variable, function, class and file names.
+
+13. Explain important design decisions and their trade-offs.
+
+14. Never expose secrets in source code, documentation, Git
+    commits, screenshots, logs or AI conversation history.
+
+15. Never claim something works unless you have verified it.
+    Clearly distinguish completed, failed, blocked and
+    unverified work.
+
+16. Do not publish, push, deploy or submit anything without
+    my explicit instruction.
+
+17. Do not modify files outside the current project without
+    permission.
+
+18. Stop at the end of each requested phase and provide a
+    technical learning summary before continuing.
+
+# TECHNOLOGY STACK
+
+Frontend:
+- React
+- TypeScript
+- Vite
+- HTML5
+- CSS3
+- Tailwind CSS
+- React Router
+- Vitest
+- React Testing Library
+
+Backend:
+- Node.js
+- Express.js
+- TypeScript
+- MongoDB Atlas
+- Mongoose
+- JWT authentication
+- bcrypt password hashing
+- Zod request validation
+- Jest
+- Supertest
+
+Engineering tools:
+- Git
+- npm
+- ESLint
+- Prettier
+- Playwright for end-to-end testing
+
+Use compatible, stable dependency versions and commit
+the appropriate package lockfiles.
+
+Use strict TypeScript settings.
+
+# APPLICATION ARCHITECTURE
+
+Use a single repository with separate client and server
+directories.
+
+Organise backend code into cohesive feature modules
+with appropriate separation between:
+
+- Routes
+- Controllers
+- Business services
+- Database models and data access
+- Request validation
+- Authentication and authorization middleware
+- Centralised error handling
+- Configuration
+
+Introduce additional architectural layers only when they
+provide a clear benefit.
+
+Keep business logic independent of Express request and
+response objects wherever practical.
+
+Keep application creation separate from server startup
+to support automated integration tests.
+
+Organise frontend code into reusable components,
+feature-specific modules, pages, API clients and hooks
+where appropriate.
+
+# EXACT REQUIRED API ENDPOINTS
+
+Public authentication:
+
+POST /api/auth/register
+POST /api/auth/login
+
+Protected event endpoints:
+
+POST /api/events
+GET /api/events
+GET /api/events/search
+PUT /api/events/:id
+DELETE /api/events/:id
+
+Protected booking and inventory endpoints:
+
+POST /api/events/:id/book
+POST /api/events/:id/add-seats
+GET /api/bookings/me
+POST /api/bookings/:id/cancel
+
+Do not change these required routes.
+
+# AUTHENTICATION REQUIREMENTS
+
+- Allow customer registration and login.
+- Hash passwords securely.
+- Use unique, normalised email addresses.
+- Implement token-based authentication.
+- Verify token validity and expiration.
+- Protect every required event and booking route.
+- Enforce administrator authorization on the server.
+- Prevent customers from registering themselves as admins.
+- Provide a secure, documented administrator provisioning
+  mechanism.
+- Never return password hashes in API responses.
+- Never hardcode administrator credentials.
+- Use environment variables for sensitive configuration.
+
+# EVENT REQUIREMENTS
+
+Every event must include:
+
+- Unique ID
+- Unique event code
+- Event name
+- Venue
+- Category
+- Event date and time
+- Ticket price
+- Available seats
+
+Optional presentation fields may include a description
+and image URL.
+
+Implement:
+
+- Admin-only event creation.
+- Listing of upcoming events.
+- Admin-only event updates.
+- Admin-only event deletion.
+- Admin-only seat additions.
+- Search by event name, venue and category.
+- Search by date range and price range.
+- Combined search filters.
+
+Enforce event code uniqueness at the database level.
+
+Handle duplicate codes during both creation and updates
+with clear errors.
+
+Store money using integer minor units and clearly document
+the public API representation.
+
+Use consistent UTC date storage and deliberate timezone
+handling in the frontend.
+
+Document decisions for ambiguous cases such as deletion
+of events with existing bookings and inventory updates.
+
+Preserve booking history and prevent inconsistent records.
+
+# BOOKING REQUIREMENTS
+
+Booking request body:
+
+{ "tickets": 2 }
+
+Seat addition request body:
+
+{ "seats": 50 }
+
+Enforce all of the following:
+
+- Ticket quantity must be a positive integer.
+- Ticket quantity must not exceed available seats.
+- Invalid requests must not modify inventory.
+- Past or already-started events cannot be booked.
+- Successful bookings must reduce available seats.
+- Every successful booking must persist the user,
+  event, ticket quantity, original unit price,
+  total price, booking timestamp and status.
+- Changing event prices must not change historical
+  booking totals.
+- Prevent overselling during concurrent requests.
+- Use conditional atomic inventory operations and
+  database transactions where appropriate.
+- If booking creation fails, inventory changes must
+  be rolled back.
+- Allow users to see only their own bookings.
+- Only the original booking owner may cancel.
+- Cancellation is allowed only before the event starts.
+- Cancellation must restore the correct number of seats.
+- A booking cannot be cancelled twice.
+- Concurrent cancellation requests must not restore
+  inventory more than once.
+- Cancellation and seat restoration must be atomic.
+
+Test transactional behaviour against a suitable MongoDB
+replica-set environment.
+
+Use a persistent database for the application.
+Never use production or shared development data for
+destructive automated testing.
+
+# FRONTEND REQUIREMENTS
+
+Develop a visually polished, responsive single-page
+application using React, TypeScript, HTML5, CSS3 and
+Tailwind CSS.
+
+Include:
+
+- Registration
+- Login
+- Logout
+- Protected navigation
+- Upcoming events dashboard
+- Search and combined filters
+- Event cards
+- Ticket quantity selection
+- Booking confirmation
+- My Bookings page
+- Eligible booking cancellation
+- Administrator dashboard
+- Event creation, editing and deletion
+- Additional seat management
+
+Disable booking for sold-out and already-started events.
+
+Provide appropriate loading states, accessible forms,
+validation feedback, error states, empty states and
+confirmation dialogs.
+
+Use an original, modern event discovery visual identity.
+
+Ensure mobile, tablet and desktop responsiveness.
+
+Avoid unnecessary animation, generic placeholder content,
+dead buttons and incomplete features.
+
+Do not add payment gateways, complex seat maps or unrelated
+features unless explicitly requested.
+
+# TESTING REQUIREMENTS
+
+Write meaningful automated tests for:
+
+- Successful and unsuccessful authentication.
+- Invalid and expired tokens.
+- Authorization and role restrictions.
+- Duplicate user registrations.
+- Event creation, updates and deletion.
+- Duplicate event codes.
+- Search filters and boundary conditions.
+- Ticket quantity validation.
+- Insufficient seats.
+- Past and already-started events.
+- Booking price calculations.
+- Historical price preservation.
+- Concurrent booking requests.
+- Transaction rollback.
+- Booking ownership.
+- Cancellation restrictions.
+- Double cancellation.
+- Concurrent cancellations.
+- Frontend user interactions.
+- Critical end-to-end user journeys.
+
+Use deterministic tests and isolated test data.
+
+Avoid relying on test execution order.
+
+Mock external dependencies only where appropriate.
+
+Do not replace critical database integration tests with
+mock-only tests.
+
+Measure actual test coverage and prioritise meaningful
+behaviour over artificial coverage percentages.
+
+# GIT AND AI DISCLOSURE REQUIREMENTS
+
+This must be a genuinely fresh repository whose first
+commit occurs after receiving the assessment.
+
+Use frequent, descriptive Git commits that accurately
+represent the development journey.
+
+Use conventional commit prefixes such as:
+
+- test
+- feat
+- fix
+- refactor
+- docs
+- chore
+- style
+
+For every AI-assisted commit, include an accurate AI
+co-author trailer according to the assessment.
+
+For Codex-assisted commits, use the assessment's template
+with the actual tool name:
+
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>
+
+Include other AI tools accurately where applicable.
+
+Place the co-author trailer after two empty lines as
+specified in the assessment and verify the stored commit
+message.
+
+Do not falsely describe work as manually completed by me.
+
+Do not invent an AI tool's verified email address.
+
+Do not squash commits or rewrite the development history.
+
+Inspect the Git working tree before committing.
+
+Stage only files relevant to the current change.
+
+Maintain a root-level prompts/ directory.
+
+The assessment requires complete, original AI conversation
+history from every assessment-related session.
+
+Never generate fake conversation exports.
+
+Never summarise, rewrite or convert original conversation
+history for submission.
+
+Only redact credentials, personal information and local
+file paths as permitted by the assessment.
+
+If you cannot directly export conversations, explain how
+I must preserve and export them.
+
+Do not claim the conversation requirement is complete
+until the actual exports or public share links have been
+provided and verified.
+
+# DOCUMENTATION REQUIREMENTS
+
+Maintain a comprehensive README.md containing:
+
+- Project overview.
+- Features.
+- Technology stack.
+- Architecture explanation.
+- Database design.
+- Prerequisites.
+- Installation instructions.
+- Environment variable configuration.
+- Local backend and frontend startup instructions.
+- Administrator provisioning instructions.
+- API documentation.
+- Testing instructions.
+- Actual test results.
+- Final application screenshots.
+- Design decisions and trade-offs.
+- Known limitations.
+- A mandatory section titled exactly "My AI Usage".
+
+The My AI Usage section must accurately explain:
+
+- AI tools used.
+- How they were used.
+- Their impact on the development workflow.
+
+Leave personal reflections for me to review and complete.
+Do not fabricate my personal experience.
+
+Maintain a requirements checklist that maps the assessment
+requirements to their implementation and test evidence.
+
+Produce a test report based on actual executions.
+
+# TECHNICAL MENTORING
+
+At the end of every development phase, provide:
+
+1. What was implemented.
+2. Why it was implemented this way.
+3. Files created or modified and their responsibilities.
+4. How data flows through the feature.
+5. Important functions and their purpose.
+6. Software craftsmanship principles applied.
+7. Tests written and their intended behaviour.
+8. Actual test execution results.
+9. Git commits created.
+10. How I can run and manually verify the feature.
+11. Important technical decisions and alternatives.
+12. Five likely interview questions with understandable
+    answers based on the actual implementation.
+13. Remaining requirements and known limitations.
+
+Explain technical concepts in simple English suitable for
+a fresher preparing for a software engineering interview.
+
+Do not overwhelm me with unexplained terminology.
+
+# CURRENT INSTRUCTION
+
+For now, perform Phase 1 only.
+
+Read the assessment document and inspect the current
+workspace.
+
+Prepare a requirements analysis, identify ambiguities,
+propose the architecture and development sequence,
+and verify whether the environment is suitable.
+
+Do not implement application features yet.
+
+Follow the Phase 1 instructions provided next.
