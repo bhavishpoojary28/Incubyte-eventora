@@ -21,9 +21,25 @@ const price = z
   .transform(Number)
   .pipe(quantity)
   .optional();
+function dateBound(end: boolean) {
+  return z
+    .union([z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform(
+      (value) =>
+        new Date(
+          value.length === 10
+            ? value + (end ? "T23:59:59.999Z" : "T00:00:00.000Z")
+            : value,
+        ),
+    )
+    .pipe(z.date())
+    .optional();
+}
 export const searchQuery = z
   .strictObject({
     venue: term,
+    startDate: dateBound(false),
+    endDate: dateBound(true),
     minPrice: price,
     maxPrice: price,
     category: term,
@@ -34,4 +50,5 @@ export const searchQuery = z
       q.minPrice === undefined ||
       q.maxPrice === undefined ||
       q.minPrice <= q.maxPrice,
-  );
+  )
+  .refine((q) => !q.startDate || !q.endDate || q.startDate <= q.endDate);

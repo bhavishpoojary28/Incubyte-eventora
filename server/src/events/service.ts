@@ -53,7 +53,11 @@ export function upcoming(filters: z.infer<typeof searchQuery> = {}) {
     }),
     ...(filters.name && { name: literal(filters.name) }),
     deletedAt: null,
-    startsAt: { $gt: new Date() },
+    startsAt: {
+      $gt: new Date(),
+      ...(filters.startDate && { $gte: filters.startDate }),
+      ...(filters.endDate && { $lte: filters.endDate }),
+    },
   }).sort({ startsAt: 1, _id: 1 });
 }
 export async function addSeats(id: string, seats: number) {
