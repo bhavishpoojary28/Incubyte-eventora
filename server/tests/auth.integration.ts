@@ -1,3 +1,5 @@
+import { spawnSync } from "node:child_process";
+import { resolve } from "node:path";
 import { authenticate, requireAdmin } from "../src/auth/middleware";
 import express from "express";
 
@@ -149,4 +151,40 @@ test("restrict admin operations to the current admin role", async () => {
   await access().expect(204);
   await users().updateOne({ email }, { $set: { role: "customer" } });
   await access().expect(403);
+});
+
+test("provision a new administrator without taking over an existing account", async () => {
+  const provision = (address: string, password: string) =>
+    spawnSync(
+      process.execPath,
+      ["--import", "tsx", resolve(__dirname, "../src/auth/provision.ts")],
+      {
+        encoding: "utf8",
+        timeout: 15000,
+        env: {
+          ...process.env,
+          MONGODB_URI: replica.getUri("auth_test"),
+          ADMIN_NAME: user.name,
+          ADMIN_EMAIL: address,
+          ADMIN_PASSWORD: password,
+        },
+      },
+    );
+  const admin = "admin@example.org";
+  const result = provision(admin, user.password);
+  assert.equal(result.status, 0, "administrator should be created");
+  assert(!result.stdout.includes(user.password));
+  const { body } = await login({
+    email: admin,
+    password: user.password,
+  }).expect(200);
+  await request(probe)
+    .get("/admin")
+    .set("Authorization", "Bearer " + body.token)
+    .expect(204);
+  await register().expect(201);
+  assert.equal(provision(email, user.password).status, 1);
+  assert.equal((await users().findOne({ email }))!.role, "customer");
+  assert.equal(provision("other@example.org", "").status, 1);
+  assert.equal(await users().countDocuments(), 2);
 });
