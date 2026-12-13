@@ -46,7 +46,6 @@ export function App() {
             </Routes>
           </div>
           <aside className="poster" aria-hidden="true">
-            <img src="/tickets.svg" alt="" />
             <h2>Be there live.</h2>
             <p>Discover local gigs, festivals and unforgettable nights.</p>
           </aside>

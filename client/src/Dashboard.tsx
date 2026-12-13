@@ -85,16 +85,26 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
           <History api={api} now={now} />
         ) : (
           <>
-            <div className="edition" aria-hidden="true">
-              <span>
-                Eventora &nbsp; / &nbsp;{" "}
-                {pathname === "/admin" ? "Studio" : "What's on"}
-              </span>
-              <b>&#10035;</b>
-            </div>
-            <h1>
-              {pathname === "/admin" ? "Manage events" : "Discover events"}
-            </h1>
+            {pathname === "/admin" ? (
+              <h1>Manage events</h1>
+            ) : (
+              <>
+                <div className="spotlight">
+                  <span>Eventora Live</span>
+                  <h1>Discover events</h1>
+                  <p>Find your next night out{city ? " in " + city : ""}.</p>
+                </div>
+                {!loading && !error && (
+                  <div className="result-heading">
+                    <h2>{query ? "Search results" : "Coming up"}</h2>
+                    <span>
+                      {visible.length}{" "}
+                      {visible.length === 1 ? "event" : "events"}
+                    </span>
+                  </div>
+                )}
+              </>
+            )}
             {pathname === "/admin" ? (
               <Manage
                 api={api}
@@ -127,7 +137,11 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
                         </time>
                         <h2>{item.name}</h2>
                         <p>{item.venue}</p>
-                        <p>{item.availableSeats} seats left</p>
+                        <p
+                          className={item.availableSeats <= 10 ? "limited" : ""}
+                        >
+                          {item.availableSeats} seats left
+                        </p>
                         <footer>
                           <strong>{money(item.ticketPrice)}</strong>
                           {pathname === "/admin" ? (

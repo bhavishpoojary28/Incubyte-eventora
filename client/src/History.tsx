@@ -1,3 +1,4 @@
+import { Cover } from "./Cover";
 import { useEffect, useState } from "react";
 import { Modal, useAction } from "./Modal";
 import { type RequestApi, type Listing, dateLabel, money } from "./events";
@@ -52,7 +53,8 @@ export function History({ api, now }: { api: RequestApi; now: number }) {
       ) : (
         orders.map((row) => (
           <article key={row._id} className="order">
-            <div>
+            {row.event && <Cover category={row.event.category} />}
+            <div className="order-details">
               <span className={"tag " + row.status}>
                 {row.status === "confirmed" ? "Confirmed" : "Cancelled"}
               </span>
