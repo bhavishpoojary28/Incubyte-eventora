@@ -8,19 +8,23 @@ export function useSession() {
     setNotice("Your session expired. Please sign in again.");
   }, []);
   function login(token: string) {
-    // exp controls UI timing only. Express verifies the signature and permissions.
-    const parts = token.split(".");
-    if (parts.length !== 3 || !parts[1]) throw new TypeError();
-    const { exp } = JSON.parse(
-      atob(parts[1].replaceAll("-", "+").replaceAll("_", "/")),
-    );
-    if (!Number.isSafeInteger(exp)) throw new TypeError();
-    if (exp * 1000 <= Date.now()) {
-      expire();
-      return;
+    try {
+      // exp controls UI timing only. Express verifies the signature and permissions.
+      const parts = token.split(".");
+      if (parts.length !== 3 || !parts[1]) throw new TypeError();
+      const { exp } = JSON.parse(
+        atob(parts[1].replaceAll("-", "+").replaceAll("_", "/")),
+      );
+      if (!Number.isSafeInteger(exp)) throw new TypeError();
+      if (exp * 1000 <= Date.now()) {
+        expire();
+        return;
+      }
+      setNotice("");
+      setSession({ token, expires: exp * 1000 });
+    } catch {
+      setNotice("Invalid server response. Please sign in again.");
     }
-    setNotice("");
-    setSession({ token, expires: exp * 1000 });
   }
   useEffect(() => {
     if (!session) return;

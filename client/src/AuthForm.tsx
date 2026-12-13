@@ -1,4 +1,4 @@
-import { authenticate } from "./api";
+import { authenticate, AuthError } from "./api";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Field, Button } from "./ui";
@@ -44,7 +44,7 @@ export function AuthForm({
       onLogin(data.token);
     } catch (error) {
       setFailure(
-        error instanceof Error && error.constructor === Error
+        error instanceof AuthError
           ? error.message
           : "Connection failed. Please try again.",
       );

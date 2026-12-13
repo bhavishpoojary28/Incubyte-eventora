@@ -1,3 +1,4 @@
+export class AuthError extends Error {}
 export async function authenticate(
   action: "login" | "register",
   body: { email: string; password: string; name?: string },
@@ -10,12 +11,12 @@ export async function authenticate(
   });
   if (!response.ok) {
     if (response.status === 401)
-      throw new Error("Incorrect email or password.");
+      throw new AuthError("Incorrect email or password.");
     if (response.status === 409)
-      throw new Error("This email is already registered.");
+      throw new AuthError("This email is already registered.");
     if (response.status === 400)
-      throw new Error("Check your details and try again.");
-    throw new Error("Service unavailable. Please try again.");
+      throw new AuthError("Check your details and try again.");
+    throw new AuthError("Service unavailable. Please try again.");
   }
   return response.json();
 }
