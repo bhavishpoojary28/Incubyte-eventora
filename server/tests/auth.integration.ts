@@ -37,3 +37,17 @@ after(async () => {
   await mongoose.disconnect();
   await replica?.stop();
 });
+
+test("register a customer with a private bcrypt hash", async () => {
+  const { body } = await register().expect(201);
+  const stored = await users().findOne({ email });
+  assert(stored);
+  assert.deepEqual(body, {
+    id: stored._id.toString(),
+    name: user.name,
+    email,
+    role: "customer",
+  });
+  assert(await bcrypt.compare(user.password, stored.passwordHash));
+  assert.equal(stored.password, undefined);
+});
