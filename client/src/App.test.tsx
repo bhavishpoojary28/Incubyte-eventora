@@ -48,3 +48,14 @@ test("redirect anonymous visitors to accessible sign in", async () => {
   );
   expect(screen.getByRole("link", { name: "Create account" })).toBeTruthy();
 });
+
+test("block invalid credentials before network access", async () => {
+  const fetcher = vi.fn();
+  vi.stubGlobal("fetch", fetcher);
+  open();
+  enter("Email address", "wrong");
+  enter("Password", "short");
+  click("Sign in");
+  expect(screen.getAllByRole("alert")).toHaveLength(2);
+  expect(fetcher).not.toHaveBeenCalled();
+});
