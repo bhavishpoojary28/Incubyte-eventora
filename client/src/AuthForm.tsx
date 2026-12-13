@@ -1,10 +1,15 @@
+import { authenticate } from "./api";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Field, Button } from "./ui";
 export function AuthForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
-  function submit(e: FormEvent<HTMLFormElement>) {
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState("");
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
+    setFailure("");
     const fields = new FormData(e.currentTarget);
     const email = String(fields.get("email")).trim();
     const password = String(fields.get("password"));
@@ -15,6 +20,18 @@ export function AuthForm() {
       problems.password = "Use at least 8 characters and at most 72 bytes.";
     setErrors(problems);
     if (Object.keys(problems).length) return;
+    setBusy(true);
+    try {
+      await authenticate("login", { email, password });
+    } catch (error) {
+      setFailure(
+        error instanceof Error && error.constructor === Error
+          ? error.message
+          : "Connection failed. Please try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
   }
   return (
     <section>
@@ -41,7 +58,10 @@ export function AuthForm() {
           autoComplete="current-password"
           required
         />
-        <Button type="submit">Sign in</Button>
+        {failure && <p role="alert">{failure}</p>}
+        <Button disabled={busy} type="submit">
+          {busy ? "Signing in?" : "Sign in"}
+        </Button>
       </form>
       <p>
         New to Eventora? <Link to="/register">Create account</Link>
