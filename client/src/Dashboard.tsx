@@ -1,0 +1,101 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Brand } from "./ui";
+import { client, money, dateLabel, type Listing } from "./events";
+type Props = {
+  token: string;
+  admin: boolean;
+  expire: () => void;
+  logout: () => void;
+};
+export function Dashboard({ token, admin, expire, logout }: Props) {
+  const api = useMemo(() => client(token, expire), [token, expire]);
+  const { pathname } = useLocation();
+  const [query, setQuery] = useState("");
+  const [revision, reload] = useState(0);
+  const [rows, setRows] = useState<Listing[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    const abort = new AbortController();
+    setLoading(true);
+    setError("");
+    api<Listing[]>(
+      query ? "events/search?" + query : "events",
+      "GET",
+      undefined,
+      abort.signal,
+    )
+      .then((data) => {
+        if (!abort.signal.aborted) setRows(data);
+      })
+      .catch(() => {
+        if (!abort.signal.aborted) setError("Events could not be loaded.");
+      })
+      .finally(() => {
+        if (!abort.signal.aborted) setLoading(false);
+      });
+    return () => abort.abort();
+  }, [api, query, revision, pathname]);
+  return (
+    <div className="workspace">
+      <header>
+        <div className="wrap">
+          <Brand />
+          <nav>
+            <Link to="/account">Discover</Link>
+            {admin && <Link to="/admin">Manage events</Link>}
+          </nav>
+          <button onClick={logout}>Log out</button>
+        </div>
+      </header>
+      <main className="wrap">
+        <h1>Discover events</h1>
+        {loading ? (
+          <p role="status">Loading events...</p>
+        ) : error ? (
+          <div role="alert">
+            {error}
+            <button onClick={() => reload((n) => n + 1)}>Retry</button>
+          </div>
+        ) : !rows.length ? (
+          <p>No events found.</p>
+        ) : (
+          <div className="cards">
+            {rows.map((item) => {
+              const started = Date.parse(item.startsAt) <= now;
+              return (
+                <article key={item._id}>
+                  <div className="cover">{item.category}</div>
+                  <div className="info">
+                    <time dateTime={item.startsAt}>
+                      {dateLabel(item.startsAt)}
+                    </time>
+                    <h2>{item.name}</h2>
+                    <p>{item.venue}</p>
+                    <p>{item.availableSeats} seats left</p>
+                    <footer>
+                      <strong>{money(item.ticketPrice)}</strong>
+                      <button disabled={started || !item.availableSeats}>
+                        {started
+                          ? "Started"
+                          : item.availableSeats
+                            ? "Book"
+                            : "Sold out"}
+                      </button>
+                    </footer>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

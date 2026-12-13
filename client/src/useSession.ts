@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-type Session = { token: string; expires: number };
+type Session = { admin: boolean; token: string; expires: number };
 export function useSession() {
   const [session, setSession] = useState<Session | null>(null);
   const [notice, setNotice] = useState("");
@@ -7,7 +7,7 @@ export function useSession() {
     setSession(null);
     setNotice("Your session expired. Please sign in again.");
   }, []);
-  function login(token: string) {
+  function login(token: string, role?: string) {
     try {
       // exp controls UI timing only. Express verifies the signature and permissions.
       const parts = token.split(".");
@@ -21,7 +21,7 @@ export function useSession() {
         return;
       }
       setNotice("");
-      setSession({ token, expires: exp * 1000 });
+      setSession({ admin: role === "admin", token, expires: exp * 1000 });
     } catch {
       setNotice("Invalid server response. Please sign in again.");
     }
@@ -43,6 +43,8 @@ export function useSession() {
   }, [session, expire]);
   return {
     token: session?.token,
+    admin: session?.admin ?? false,
+    expire,
     login,
     logout: () => {
       setNotice("");

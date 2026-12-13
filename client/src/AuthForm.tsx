@@ -9,7 +9,7 @@ export function AuthForm({
 }: {
   register?: boolean;
   notice?: string;
-  onLogin: (token: string) => void;
+  onLogin: (token: string, role?: string) => void;
 }) {
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
@@ -53,7 +53,7 @@ export function AuthForm({
         email,
         password,
       });
-      if (!request.signal.aborted) onLogin(data.token);
+      if (!request.signal.aborted) onLogin(data.token, data.role);
     } catch (error) {
       setFailure(
         error instanceof AuthError
