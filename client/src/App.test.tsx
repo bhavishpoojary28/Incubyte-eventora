@@ -300,3 +300,34 @@ test("review quantity and confirm checkout once with server totals", async () =>
   ).toBe(true);
   click("Done");
 });
+
+test("view personal bookings and confirm eligible cancellation", async () => {
+  const mock = await signInAs();
+  const row = {
+    _id: "order",
+    event: gig,
+    status: "confirmed",
+    tickets: 2,
+    totalPrice: 99900,
+    unitPrice: 49950,
+    bookedAt: gig.startsAt,
+  };
+  mock.mockResolvedValueOnce(
+    reply([
+      row,
+      { ...row, _id: "past", event: { ...gig, startsAt: "2000-01-01" } },
+    ]),
+  );
+  fireEvent.click(screen.getByRole("link", { name: "My bookings" }));
+  await screen.findByRole("button", { name: "Cancel booking" });
+  click("Cancel booking");
+  mock
+    .mockResolvedValueOnce(reply({ ...row, status: "cancelled" }))
+    .mockResolvedValueOnce(reply([{ ...row, status: "cancelled" }]));
+  click("Confirm cancellation");
+  await screen.findByText("Cancelled");
+  expect(
+    mock.mock.calls.some(([url]) => url === "/api/bookings/order/cancel"),
+  ).toBe(true);
+  expect(screen.queryByRole("button", { name: "Cancel booking" })).toBeNull();
+});
