@@ -284,3 +284,35 @@ test("include event details and retain purchase prices after repricing", async (
   assert.equal(row.unitPrice, 12345);
   assert.equal(row.totalPrice, 24690);
 });
+
+test("only the owner can cancel and restore the stored quantity while retaining history", async () => {
+  const id = await seed();
+  const { body: order } = await book(id, { tickets: 3 }).expect(201);
+  await cancel(order._id).unset("Authorization").expect(401);
+  await cancel(order._id, admin).expect(404, { error: "Booking not found" });
+  await cancel(new Types.ObjectId().toString()).expect(404, {
+    error: "Booking not found",
+  });
+  await cancel("bad").expect(400);
+  assert.equal((await events().findOne({ _id: id }))?.availableSeats, 2);
+  assert.equal(
+    (await bookings().findOne({ eventId: id }))?.status,
+    "confirmed",
+  );
+  const { body } = await cancel(order._id)
+    .send({ tickets: 100, userId: "someone else" })
+    .expect(200);
+  assert.equal(body.status, "cancelled");
+  assert.equal((await events().findOne({ _id: id }))?.availableSeats, 5);
+  await api
+    .delete(url + "/" + id)
+    .set("Authorization", admin)
+    .expect(204);
+  const { body: rows } = await history().expect(200);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0]._id, order._id);
+  assert.equal(rows[0].status, "cancelled");
+  assert.equal(rows[0].event.name, details.name);
+  assert.equal(rows[0].totalPrice, order.totalPrice);
+  assert(Date.parse(rows[0].cancelledAt) >= Date.parse(order.bookedAt));
+});
