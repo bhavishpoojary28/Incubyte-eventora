@@ -9,14 +9,14 @@
     "test": "jest --runInBand"
   },
   "devDependencies": {
-    "jest": "^30",
-    "ts-jest": "^29.4.5",
-    "@types/jest": "^30",
-    "supertest": "^7",
-    "@types/supertest": "^6",
     "@types/express": "^5",
-    "tsx": "^4",
-    "mongodb-memory-server-core": "^10.3.0"
+    "@types/jest": "^30",
+    "@types/supertest": "^6",
+    "jest": "^30",
+    "mongodb-memory-server-core": "^12.0.0",
+    "supertest": "^7",
+    "ts-jest": "^29.4.5",
+    "tsx": "^4"
   },
   "dependencies": {
     "express": "^5",
