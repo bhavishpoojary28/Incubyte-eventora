@@ -2,7 +2,41 @@ import { useState, type FormEvent } from "react";
 import { type Listing, type RequestApi } from "./events";
 import { Modal, useAction } from "./Modal";
 import { paise } from "./Filters";
-type Edit = { kind: "create"; item?: undefined };
+type Edit =
+  { kind: "create"; item?: undefined } | { kind: "edit"; item: Listing };
+function localTime(s: string) {
+  const date = new Date(s);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
+}
+export function AdminActions({
+  item,
+  api,
+  refresh,
+}: {
+  item: Listing;
+  api: RequestApi;
+  refresh: (message: string) => void;
+}) {
+  const [edit, setEdit] = useState<Edit>();
+  return (
+    <div className="actions">
+      <button onClick={() => setEdit({ kind: "edit", item })}>Edit</button>
+      {edit && (
+        <Editor
+          edit={edit}
+          api={api}
+          close={() => setEdit(undefined)}
+          done={(message) => {
+            setEdit(undefined);
+            refresh(message);
+          }}
+        />
+      )}
+    </div>
+  );
+}
 export function Manage({
   api,
   refresh,
@@ -49,6 +83,7 @@ function Editor({
   close: () => void;
   done: (s: string) => void;
 }) {
+  const { item } = edit;
   const { busy, run, problem } = useAction();
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -68,6 +103,17 @@ function Editor({
       };
       if (Date.parse(body.startsAt) <= Date.now())
         throw new Error("Choose a future start.");
+      if (item) {
+        await api("events/" + item._id, "PUT", {
+          ...body,
+          startsAt:
+            value("start") === localTime(item.startsAt)
+              ? new Date(item.startsAt).toISOString()
+              : body.startsAt,
+        });
+        done("Event updated.");
+        return;
+      }
       await api("events", "POST", {
         ...body,
         availableSeats: Number(value("seats")),
@@ -76,38 +122,72 @@ function Editor({
     });
   }
   return (
-    <Modal title="New event" close={close} busy={busy}>
+    <Modal title={item ? "Edit event" : "New event"} close={close} busy={busy}>
       <form onSubmit={submit}>
         <label>
           Event name
-          <input name="name" required maxLength={200} />
+          <input
+            name="name"
+            defaultValue={item?.name}
+            required
+            maxLength={200}
+          />
         </label>
         <label>
           Event code
-          <input name="code" required maxLength={200} />
+          <input
+            name="code"
+            defaultValue={item?.eventCode}
+            required
+            maxLength={200}
+          />
         </label>
         <label>
           Venue
-          <input name="venue" required maxLength={200} />
+          <input
+            name="venue"
+            defaultValue={item?.venue}
+            required
+            maxLength={200}
+          />
         </label>
         <label>
           Category
-          <input name="category" required maxLength={200} />
+          <input
+            name="category"
+            defaultValue={item?.category}
+            required
+            maxLength={200}
+          />
         </label>
         <label>
           Local start
-          <input type="datetime-local" name="start" required />
+          <input
+            type="datetime-local"
+            name="start"
+            defaultValue={item ? localTime(item.startsAt) : ""}
+            required
+          />
         </label>
         <label>
           Price (INR)
-          <input name="price" inputMode="decimal" required />
+          <input
+            name="price"
+            defaultValue={item ? (item.ticketPrice / 100).toFixed(2) : ""}
+            inputMode="decimal"
+            required
+          />
         </label>
-        <label>
-          Initial seats
-          <input type="number" min="0" name="seats" required />
-        </label>
+        {!item && (
+          <label>
+            Initial seats
+            <input type="number" min="0" name="seats" required />
+          </label>
+        )}
         {problem && <p role="alert">{problem}</p>}
-        <button disabled={busy}>{busy ? "Saving..." : "Create event"}</button>
+        <button disabled={busy}>
+          {busy ? "Saving..." : item ? "Save changes" : "Create event"}
+        </button>
       </form>
     </Modal>
   );

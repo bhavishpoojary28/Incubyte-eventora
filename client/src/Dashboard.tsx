@@ -1,4 +1,4 @@
-import { Manage } from "./Manage";
+import { Manage, AdminActions } from "./Manage";
 import { History } from "./History";
 import { Checkout } from "./Modal";
 import { Filters } from "./Filters";
@@ -14,6 +14,7 @@ type Props = {
 };
 export function Dashboard({ token, admin, expire, logout }: Props) {
   const [selected, select] = useState<Listing>();
+  const [notice, setNotice] = useState("");
   const api = useMemo(() => client(token, expire), [token, expire]);
   const { pathname } = useLocation();
   const [query, setQuery] = useState("");
@@ -79,6 +80,7 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
                 }}
               />
             )}
+            {notice && <p role="status">{notice}</p>}
             {loading ? (
               <p role="status">Loading events...</p>
             ) : error ? (
@@ -104,7 +106,16 @@ export function Dashboard({ token, admin, expire, logout }: Props) {
                         <p>{item.availableSeats} seats left</p>
                         <footer>
                           <strong>{money(item.ticketPrice)}</strong>
-                          {pathname !== "/admin" && (
+                          {pathname === "/admin" ? (
+                            <AdminActions
+                              item={item}
+                              api={api}
+                              refresh={(message) => {
+                                setNotice(message);
+                                reload((n) => n + 1);
+                              }}
+                            />
+                          ) : (
                             <button
                               onClick={() => select(item)}
                               disabled={started || !item.availableSeats}
