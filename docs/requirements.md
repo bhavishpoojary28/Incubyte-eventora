@@ -1,7 +1,7 @@
 # Eventora requirements and evidence
 
 Source A is the Incubyte Event Ticket Booking System assessment. Page numbers refer to the PDF.
-Source M is the project master prompt. All evidence below is planned. Check an item only after
+Source M is the project master prompt. Evidence is planned unless linked. Check an item only after
 adding the implementation path and actual test, commit or deliverable reference.
 
 ## API and business rules (A pp. 1-2)
@@ -35,7 +35,7 @@ All event and booking routes require authentication. Admin permissions are enfor
 
 ## Additional project commitments (M)
 
-- [ ] M1 Verify strict TypeScript, compatible stable dependencies, committed lockfile, lint, formatting and builds for both packages.
+- [x] M1 Strict TypeScript, dependencies, lockfile, lint, formatting and builds for both packages. See root tsconfig.json, package-lock.json, commits 2cc8879 and 1f54a8d and [Phase 2 checks](test-report.md).
 - [ ] M2 Verify normalised unique emails, bcrypt hashes, safe responses, JWT expiry, Zod validation, blocked role injection and separate admin provisioning.
 - [ ] M3 Verify database code uniqueness, UTC dates, integer minor units, unit price snapshots and combined search boundaries.
 - [ ] M4 Run isolated replica-set tests for last-seat contention, failed booking rollback, cancellation rollback and concurrent cancellation. Never target shared development or production data.
